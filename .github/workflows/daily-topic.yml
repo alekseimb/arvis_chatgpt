@@ -1,0 +1,65 @@
+name: Pregunta diaria de ARVIS
+
+on:
+  schedule:
+    # Ambos horarios UTC cubren CET y CEST; el script filtra por hora local.
+    - cron: "47 0,23 * * *"
+  workflow_dispatch:
+
+permissions:
+  issues: write
+  contents: read
+
+concurrency:
+  group: arvis-daily-topic
+  cancel-in-progress: false
+
+jobs:
+  ask-topic:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Comprobar hora de Madrid y crear pregunta diaria
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+        run: |
+          python - <<'PY'
+          import datetime as dt
+          import json
+          import os
+          import subprocess
+          from zoneinfo import ZoneInfo
+
+          now = dt.datetime.now(ZoneInfo("Europe/Madrid"))
+          if os.environ.get("GITHUB_EVENT_NAME") != "workflow_dispatch" and (now.hour, now.minute) != (1, 47):
+              print(f"No corresponde preguntar ahora: hora Madrid {now:%H:%M}")
+              raise SystemExit(0)
+
+          day = now.date().isoformat()
+          title = f"ARVIS — Tema del día — {day}"
+          raw = subprocess.run(
+              ["gh", "issue", "list", "--repo", os.environ["GH_REPO"],
+               "--state", "all", "--json", "title", "--limit", "100"],
+              check=True, capture_output=True, text=True
+          ).stdout
+          if any(item.get("title") == title for item in json.loads(raw)):
+              print("La pregunta de hoy ya existe; no se duplica.")
+              raise SystemExit(0)
+
+          body = """## ¿Qué tema quieres para los 3 Shorts de hoy?
+
+          Escribe un comentario con el tema. La siguiente fase de ARVIS investigará, contrastará fuentes y preparará tres enfoques distintos.
+
+          **Ejemplo:** Misterios del océano — tono intrigante, hechos reales, sin teorías presentadas como hechos.
+
+          Puedes elegir cualquier temática: ciencia, historia, curiosidades, actualidad, naturaleza, psicología, cultura, economía o tecnología.
+
+          **Importante:** esta fase recoge el tema. La generación y publicación se activarán solo después de configurar y probar el sistema. No publiques claves ni contraseñas aquí.
+          """
+          subprocess.run(
+              ["gh", "issue", "create", "--repo", os.environ["GH_REPO"],
+               "--title", title, "--body", body],
+              check=True
+          )
+          PY
