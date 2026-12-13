@@ -165,7 +165,10 @@ def cmd_rehacer(a):
     for h, inf, dic, _ in resultados:
         est["usadas"][h["id"]] = {"fecha": a.fecha, "nota": dic["nota"], "sha256": dic["sha256"], "rehecha": True}
     guardar_estado(est)
-    print(json.dumps({"fecha": a.fecha, "rehechos": len(resultados), "salida": salida}, ensure_ascii=False))
+    resumen = {"fecha": a.fecha, "rehechos": len(resultados), "salida": salida}
+    print(json.dumps(resumen, ensure_ascii=False))
+    with open(os.path.join(RAIZ, "out", "resumen.json"), "w", encoding="utf-8") as f:
+        json.dump(resumen, f, ensure_ascii=False)
     return 0
 
 

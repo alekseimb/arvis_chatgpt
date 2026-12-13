@@ -19,6 +19,11 @@ on:
         description: "Número de vídeos"
         required: false
         default: "3"
+      rehacer:
+        description: "Volver a montar con el motor actual las historias de una entrega que ya existe"
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: write
@@ -46,10 +51,12 @@ jobs:
             F=$(python3 -c "import datetime as d, zoneinfo as z; n = d.datetime.now(z.ZoneInfo('Europe/Madrid')); print((n.date() + d.timedelta(days=1 if n.hour >= 14 else 0)).isoformat())")
           fi
           echo "fecha=$F" >> "$GITHUB_OUTPUT"
-          if gh release view "entrega-$F" > /dev/null 2>&1; then
+          if [ "${{ inputs.rehacer }}" = "true" ]; then
+            echo "hecha=0" >> "$GITHUB_OUTPUT"; echo "modo=rehacer" >> "$GITHUB_OUTPUT"
+          elif gh release view "entrega-$F" > /dev/null 2>&1; then
             echo "hecha=1" >> "$GITHUB_OUTPUT"; echo "La entrega $F ya existe: no hay nada que hacer."
           else
-            echo "hecha=0" >> "$GITHUB_OUTPUT"
+            echo "hecha=0" >> "$GITHUB_OUTPUT"; echo "modo=dia" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Sistema (OpenGL por software, FFmpeg con libass y rubberband)
@@ -85,7 +92,11 @@ jobs:
         if: steps.f.outputs.hecha == '0'
         run: |
           set +e
-          python -m arvis_roblox.produccion dia --fecha "${{ steps.f.outputs.fecha }}" --n "${{ inputs.n || '3' }}"
+          if [ "${{ steps.f.outputs.modo }}" = "rehacer" ]; then
+            python -m arvis_roblox.produccion rehacer --fecha "${{ steps.f.outputs.fecha }}"
+          else
+            python -m arvis_roblox.produccion dia --fecha "${{ steps.f.outputs.fecha }}" --n "${{ inputs.n || '3' }}"
+          fi
           echo "codigo=$?" >> "$GITHUB_OUTPUT"
           exit 0
 
@@ -94,8 +105,13 @@ jobs:
         run: |
           F="${{ steps.f.outputs.fecha }}"
           if [ -f "entregas/$F/entrega.md" ]; then
-            gh release create "entrega-$F" --draft --title "Entrega $F" --notes-file "entregas/$F/entrega.md" \
-              entregas/$F/*.mp4 entregas/$F/*.jpg "entregas/$F/entrega.json"
+            if gh release view "entrega-$F" > /dev/null 2>&1; then
+              gh release upload "entrega-$F" entregas/$F/*.mp4 entregas/$F/*.jpg "entregas/$F/entrega.json" --clobber
+              gh release edit "entrega-$F" --notes-file "entregas/$F/entrega.md"
+            else
+              gh release create "entrega-$F" --draft --title "Entrega $F" --notes-file "entregas/$F/entrega.md" \
+                entregas/$F/*.mp4 entregas/$F/*.jpg "entregas/$F/entrega.json"
+            fi
           else
             echo "No hay vídeos aprobados para $F"
           fi
@@ -113,6 +129,8 @@ jobs:
 
       - name: Avisar a Aleksei (comentario en la incidencia de entregas)
         if: steps.f.outputs.hecha == '0'
+        env:
+          MODO: ${{ steps.f.outputs.modo }}
         run: |
           F="${{ steps.f.outputs.fecha }}"
           N=$(gh issue list --state open --label entregas --json number --jq '.[0].number')
@@ -129,7 +147,9 @@ jobs:
           notas = ", ".join("%s %.1f" % (v["franja"], v["nota"]) for v in e["videos"])
           ok = len(e["videos"])
           lineas = []
-          if ok == 0:
+          if os.environ.get("MODO") == "rehacer" and ok:
+              lineas.append("Entrega %s rehecha con el motor actual: %d vídeo(s) (%s). Mismo borrador en Releases." % (f, ok, notas))
+          elif ok == 0:
               lineas.append("NECESITA TU INTERVENCIÓN: no se ha podido preparar ningún vídeo para %s. Revisa el registro de la ejecución." % f)
           else:
               lineas.append("Entrega %s lista: %d vídeo(s) (%s). Están en Releases → borrador «Entrega %s»." % (f, ok, notas, f))
