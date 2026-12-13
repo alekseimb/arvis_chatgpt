@@ -1,0 +1,29 @@
+{
+ "descartadas": {},
+ "entregas": {
+  "2026-12-14": [
+   "RB-0007",
+   "RB-0021",
+   "RB-0010"
+  ]
+ },
+ "errores": [],
+ "usadas": {
+  "RB-0007": {
+   "fecha": "2026-12-14",
+   "nota": 91.4,
+   "sha256": "6013c5e29dc7d9c19efabd1595f613c1eeb0569f01950b7d23b15475f19fdbf3"
+  },
+  "RB-0010": {
+   "fecha": "2026-12-14",
+   "nota": 90.8,
+   "sha256": "8755fea3881d135a473f197ca327b2fbc34a6db9f5f2e0ee3a7aa18a8dde3571"
+  },
+  "RB-0021": {
+   "fecha": "2026-12-14",
+   "nota": 92.9,
+   "sha256": "e928ac9cc41be59f91fe22a466fd8a10873c7f51d25d2533ebe9fcd40c828930"
+  }
+ },
+ "version": 1
+}
