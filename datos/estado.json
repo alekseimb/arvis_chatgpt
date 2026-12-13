@@ -13,19 +13,19 @@
    "fecha": "2026-12-14",
    "nota": 91.4,
    "rehecha": true,
-   "sha256": "ecd887674d718e77e490b295aecbc8d67b9ebed117c9b69cfb102ff54144846e"
+   "sha256": "a31941c39e54c32c4bbb751e13675403d0b18cd92843c064113f1c61c7e64575"
   },
   "RB-0010": {
    "fecha": "2026-12-14",
    "nota": 90.8,
    "rehecha": true,
-   "sha256": "c09ec694aae05c25f5d69535cf29e7c893debf88ff85eb29e735967d1b7a4d9a"
+   "sha256": "de2d7463266c9b0d882f309cf2bab126d6fc2974be30e5825d2818ee8e31f2ad"
   },
   "RB-0021": {
    "fecha": "2026-12-14",
    "nota": 92.9,
    "rehecha": true,
-   "sha256": "cee6b6ab463dd2179f66fb1f334537cec38c027d961c3c0ad0c5c83a6f42477d"
+   "sha256": "c0b715dd4e3e440e6883a8591dfd9d83453d3a0c915dc499d0476861b445bc11"
   }
  },
  "version": 1
