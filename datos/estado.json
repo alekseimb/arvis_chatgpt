@@ -13,30 +13,30 @@
    "fecha": "2026-12-14",
    "nota": 91.4,
    "rehecha": true,
-   "sha256": "a31941c39e54c32c4bbb751e13675403d0b18cd92843c064113f1c61c7e64575"
+   "sha256": "ac7ea1c6137d9a6d124d02b1e9e1eac309acc6932a68bb6dd3ae83b044c57f3c"
   },
   "RB-0010": {
    "fecha": "2026-12-14",
    "nota": 90.8,
    "rehecha": true,
-   "sha256": "de2d7463266c9b0d882f309cf2bab126d6fc2974be30e5825d2818ee8e31f2ad"
+   "sha256": "f048d2eaf84d2c63e47bd4f38f68b36a3ff98548233b2ab0de570c7bdd40b38b"
   },
   "RB-0021": {
    "fecha": "2026-12-14",
    "nota": 92.9,
    "rehecha": true,
-   "sha256": "c0b715dd4e3e440e6883a8591dfd9d83453d3a0c915dc499d0476861b445bc11"
+   "sha256": "1cf1ed408951b127e0114dd52bd01a8fdc4f1a624a72e69f74920971cfe50668"
   },
   "RB-0022": {
+   "a_demanda": true,
    "fecha": "2026-12-13",
    "nota": 91.8,
-   "a_demanda": true,
    "sha256": "1cc8eb5851ab2c24ed56b89d10345f056e03ec5dbdf2649b72358ecfbeee27b4"
   },
   "RB-0023": {
+   "a_demanda": true,
    "fecha": "2026-12-13",
    "nota": 90.4,
-   "a_demanda": true,
    "sha256": "18aa883439b42a7871946b1752f9c8e811d779c3f31abb5ce7243fde59a4be61"
   }
  },
