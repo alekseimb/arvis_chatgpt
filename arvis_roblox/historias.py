@@ -103,6 +103,17 @@ def validar(h, reparto):
             for pj, m in b.get("mover", {}).items():
                 if m not in mk or pj not in presentes:
                     err.append("%s: mover %s→%s no válido" % (donde, pj, m))
+            for pj, m in b.get("orienta", {}).items():
+                if m not in mk or pj not in presentes:
+                    err.append("%s: orienta %s→%s no válido" % (donde, pj, m))
+                if pj in b.get("mover", {}):
+                    err.append("%s: %s no puede moverse y orientarse a la vez" % (donde, pj))
+            if "rotulo" in b and not (isinstance(b["rotulo"], str) and 0 < len(b["rotulo"]) <= 40):
+                err.append("%s: «rotulo» de 1–40 caracteres" % donde)
+            if "negro" in b and not (isinstance(b["negro"], (int, float)) and 0.1 <= b["negro"] <= 0.5):
+                err.append("%s: «negro» entre 0,1 y 0,5 s (más largo lo rechaza el control de negros)" % donde)
+            if "rotulo" in b and "roblox" in b["rotulo"].lower():
+                err.append("%s: no uses «Roblox» en un rótulo" % donde)
             for pj in b.get("desaparece", []):
                 presentes.discard(pj)
             if b.get("plano") and b["plano"] not in camara.TIPOS:

@@ -1,0 +1,190 @@
+{
+ "id": "RB-0022",
+ "titulo": "«No deberías estar aquí hoy», me dijo un NPC",
+ "genero": "terror",
+ "portada": "No mires detrás de ti",
+ "origen": "Idea de Aleksei (13/12/2026), adaptada por ARVIS",
+ "personajes": [
+  "leo",
+  "npc_portal",
+  "npc_esquina",
+  "sombra"
+ ],
+ "escenas": [
+  {
+   "escenario": "calle",
+   "variante": "tarde",
+   "posiciones": {
+    "leo": "entrada",
+    "npc_portal": "portal",
+    "npc_esquina": "esquina"
+   },
+   "beats": [
+    {
+     "voz": "narrador",
+     "texto": "En esta ciudad, los NPC saben demasiado.",
+     "foco": "leo",
+     "emocion": "feliz",
+     "mover": {
+      "leo": "acera_portal"
+     },
+     "sfx": "viento",
+     "plano": "seguimiento"
+    },
+    {
+     "voz": "npc_portal",
+     "texto": "No deberías estar aquí hoy.",
+     "emocion": "neutral",
+     "reaccion": {
+      "leo": "sorpresa"
+     }
+    },
+    {
+     "voz": "leo",
+     "texto": "¿Hoy? ¡Pero si esto es solo un juego!",
+     "emocion": "feliz",
+     "accion": {
+      "leo": "rie"
+     }
+    },
+    {
+     "voz": "narrador",
+     "texto": "Leo se rio y siguió caminando por la calle vacía.",
+     "foco": "leo",
+     "mover": {
+      "leo": "acera"
+     },
+     "sfx": "pasos",
+     "plano": "dos"
+    },
+    {
+     "voz": "npc_esquina",
+     "texto": "Tu amigo no es quien crees.",
+     "emocion": "neutral",
+     "reaccion": {
+      "leo": "sospecha"
+     },
+     "sfx": "susurro"
+    },
+    {
+     "voz": "leo",
+     "texto": "¿Cómo sabes que he venido con Dani?",
+     "emocion": "miedo",
+     "accion": {
+      "leo": "tiembla"
+     },
+     "sfx": "latido"
+    }
+   ]
+  },
+  {
+   "escenario": "calle",
+   "variante": "noche",
+   "posiciones": {
+    "leo": "acera"
+   },
+   "beats": [
+    {
+     "voz": "narrador",
+     "texto": "Asustado, volvió corriendo a buscar al primer NPC.",
+     "foco": "leo",
+     "accion": {
+      "leo": "corre"
+     },
+     "mover": {
+      "leo": "acera_portal"
+     },
+     "emocion": "miedo",
+     "sfx": "pasos",
+     "plano": "general"
+    },
+    {
+     "voz": "leo",
+     "texto": "¿Hola? ¡Estabas aquí hace un minuto!",
+     "emocion": "miedo",
+     "orienta": {
+      "leo": "portal"
+     },
+     "accion": {
+      "leo": "asustado"
+     }
+    },
+    {
+     "voz": "narrador",
+     "texto": "Pero había desaparecido. No quedaba ni rastro de él.",
+     "plano": "detalle",
+     "detalle": "portal",
+     "orienta": {
+      "leo": "portal"
+     },
+     "sfx": "viento"
+    },
+    {
+     "voz": "narrador",
+     "texto": "No mires detrás de ti.",
+     "rotulo": "No mires detrás de ti",
+     "foco": "leo",
+     "plano": "primer_plano",
+     "emocion": "miedo",
+     "orienta": {
+      "leo": "portal"
+     },
+     "luz": "parpadeo",
+     "sfx": "latido",
+     "pausa": 0.5
+    },
+    {
+     "voz": "narrador",
+     "texto": "Leo sintió algo justo detrás de él.",
+     "giro": true,
+     "negro": 0.5,
+     "aparece": [
+      "sombra@detras"
+     ],
+     "foco": "leo",
+     "plano": "medio",
+     "orienta": {
+      "leo": "acera"
+     },
+     "accion": {
+      "leo": "tiembla"
+     },
+     "emocion": "miedo",
+     "sfx": "whoosh"
+    },
+    {
+     "voz": "sombra",
+     "texto": "Hola, amigo. ¿Me estabas buscando?",
+     "foco": "sombra",
+     "plano": "dos",
+     "emocion": "malvado",
+     "orienta": {
+      "leo": "acera"
+     },
+     "accion": {
+      "leo": "tiembla"
+     },
+     "reaccion": {
+      "leo": "miedo"
+     }
+    }
+   ]
+  }
+ ],
+ "seo": {
+  "descripcion": "Un NPC le avisa de que no debería estar allí. Otro sabe un secreto sobre su amigo. ¿Tú habrías mirado atrás?",
+  "hashtags": [
+   "#historias",
+   "#terror",
+   "#npc",
+   "#animacion",
+   "#shorts"
+  ]
+ },
+ "editorial": {
+  "gancho": 8,
+  "originalidad": 7,
+  "narrativa": 8,
+  "final": 8
+ }
+}

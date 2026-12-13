@@ -7,6 +7,8 @@ import math
 
 import numpy as np
 
+from .config import RH, RW
+
 TIPOS = ["general", "medio", "primer_plano", "dos", "hombro", "contrapicado", "picado", "revelacion", "seguimiento",
          "detalle", "pov", "orbita"]
 
@@ -120,9 +122,16 @@ def plano(tipo, u, dur, foco, otros, lim, semilla=0, temblor=0.0, punto=None, pl
         eye = H + _lateral(F, lado * 0.38) * d + abajo * 0.25
         target = H + abajo * 0.38
         fov = 52
-    if tipo != "general" and (ajuste[0] or ajuste[1] != 1.0):
+    if tipo == "seguimiento" and (ajuste[0] or ajuste[1] != 1.0):
+        # en el seguimiento el punto de mira va por delante del personaje: se gira toda la cámara alrededor de su
+        # cabeza para que siga en el mismo sitio del encuadre (girar alrededor del punto de mira lo sacaba de cuadro)
+        eye = H + _lateral(np.asarray(eye, float) - H, ajuste[0]) * ajuste[1]
+        target = H + _lateral(np.asarray(target, float) - H, ajuste[0])
+    elif tipo != "general" and (ajuste[0] or ajuste[1] != 1.0):
         piv = np.array(target, float)
         eye = piv + _lateral(np.asarray(eye, float) - piv, ajuste[0]) * ajuste[1]
+    if tipo not in ("general", "detalle", "pov"):
+        target = _reencuadrar(np.asarray(eye, float), target, H, fov)
     if not vivo:
         return {"eye": np.asarray(eye, float), "target": np.asarray(target, float), "fov": fov, "roll": 0.0}
     # cámara en mano: siempre un poco viva; más con el temblor de los sustos
@@ -135,6 +144,33 @@ def plano(tipo, u, dur, foco, otros, lim, semilla=0, temblor=0.0, punto=None, pl
         roll = 0.03 * temblor * math.sin(t * 29)
     eye = _limitar(eye, lim, target)
     return {"eye": eye, "target": target, "fov": fov, "roll": roll}
+
+
+def en_pantalla(eye, target, punto, fov, aspecto=RW / RH, roll=0.0):
+    """Coordenadas de pantalla (−1..1) de un punto visto desde eye→target; None si queda detrás de la cámara."""
+    f = np.asarray(target, float) - np.asarray(eye, float)
+    f = f / (np.linalg.norm(f) or 1)
+    r = np.cross(f, np.array([0, 1.0, 0]))
+    r = r / (np.linalg.norm(r) or 1)
+    u = np.cross(r, f)
+    v = np.asarray(punto, float) - np.asarray(eye, float)
+    z = float(v @ f)
+    if z <= 1e-3:
+        return None
+    th = math.tan(math.radians(fov) / 2)
+    return float(v @ r) / z / (th * aspecto), float(v @ u) / z / th
+
+
+def _reencuadrar(eye, target, H, fov, margen=0.78):
+    """Red de seguridad: si la cabeza del personaje en foco se sale del encuadre (personajes que se mueven durante
+    el plano, giros de ajuste), el punto de mira se acerca a ella hasta que vuelve a quedar dentro."""
+    target = np.asarray(target, float)
+    for _ in range(10):
+        p = en_pantalla(eye, target, H, fov)
+        if p is not None and abs(p[0]) <= margen and abs(p[1]) <= margen:
+            break
+        target = target + (H - target) * 0.4
+    return target
 
 
 CANDIDATOS = [0.0, 0.35, -0.35, 0.7, -0.7, 1.05, -1.05, 1.45, -1.45, 1.9, -1.9, math.pi]

@@ -41,5 +41,17 @@
     "piel": [14, 14, 18], "camiseta": [10, 10, 14], "pantalon": [10, 10, 14], "zapatos": [8, 8, 10],
     "pelo": {"estilo": "calvo", "color": [10, 10, 14]}, "accesorios": [],
     "cara": "brillo", "voz": {"mezcla": {"em_santa": 1.0}, "velocidad": 0.92, "tono": -5.0, "efecto": "eco"}, "color_texto": "#FF4D4D"
+  },
+  "npc_portal": {
+    "nombre": "NPC del portal", "rol": "NPC de la ciudad que avisa a los que entran", "escala": 1.04,
+    "piel": [224, 186, 148], "camiseta": [128, 130, 138], "pantalon": [66, 68, 78], "zapatos": [36, 36, 40],
+    "pelo": {"estilo": "corto", "color": [70, 70, 76]}, "accesorios": ["gorra"], "color_accesorio": [60, 62, 70],
+    "cara": "serios", "voz": {"mezcla": {"em_santa": 1.0}, "velocidad": 0.94, "tono": -0.5}, "color_texto": "#B8E0FF"
+  },
+  "npc_esquina": {
+    "nombre": "NPC de la esquina", "rol": "NPC de la ciudad que sabe cosas que no debería", "escala": 1.0,
+    "piel": [236, 196, 160], "camiseta": [128, 130, 138], "pantalon": [66, 68, 78], "zapatos": [36, 36, 40],
+    "pelo": {"estilo": "largo", "color": [58, 44, 38]}, "accesorios": ["bufanda"], "color_accesorio": [96, 98, 108],
+    "cara": "serios", "voz": {"mezcla": {"ef_dora": 1.0}, "velocidad": 0.95, "tono": -1.0}, "color_texto": "#C9F2D2"
   }
 }

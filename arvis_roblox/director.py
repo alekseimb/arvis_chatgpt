@@ -35,6 +35,9 @@ def _sintetizar(h, reparto, ritmo):
     return out
 
 
+NEGRO_MAX = 0.5      # un corte a negro más largo lo rechazaría el control de negros (0,6 s)
+
+
 def _tiempos(h, audios):
     t, k, filas = 0.25, 0, []
     for ei, e in enumerate(h["escenas"]):
@@ -44,8 +47,11 @@ def _tiempos(h, audios):
             a, _ = audios[k]
             dur = len(a) / SR
             hueco = HUECO_PREGUNTA if b["texto"].rstrip().endswith(("?", "!", "…")) else HUECO
-            fin = t + dur + hueco + float(b.get("pausa", 0.0))
-            filas.append({"escena": ei, "i": k, "t0": t, "t_voz": t, "t_fin_voz": t + dur, "t1": fin, "beat": b})
+            negro = min(NEGRO_MAX, max(0.0, float(b.get("negro", 0.0))))     # corte a negro al empezar el beat
+            tv = t + negro
+            fin = tv + dur + hueco + float(b.get("pausa", 0.0))
+            filas.append({"escena": ei, "i": k, "t0": t, "t_voz": tv, "t_fin_voz": tv + dur, "t1": fin, "beat": b,
+                          "negro": negro})
             t = fin
             k += 1
     return filas, t + COLA
@@ -128,9 +134,12 @@ def _pistas(p):
             else:
                 acc_mov = acc if acc in animacion.EN_MOVIMIENTO else "camina"
             d["accion"], d["accion_mov"] = acc, acc_mov
-            # mirada: al que habla; si habla él, al más cercano; si se mueve, hacia donde va
+            # mirada: «orienta» manda; si no, al que habla; si habla él, al más cercano; si se mueve, hacia donde va
             otros = [o for o in vis if o != pj]
-            if d["pos1"] != d["pos0"]:
+            if pj in b.get("orienta", {}):
+                mx, mz, _ = s.marcas[b["orienta"][pj]]
+                d["yaw1"] = _yaw_hacia(d["pos1"], (mx, mz))
+            elif d["pos1"] != d["pos0"]:
                 d["yaw1"] = _yaw_hacia(d["pos0"], d["pos1"])
             elif hablante and hablante != pj:
                 d["yaw1"] = _yaw_hacia(st["pos"], estado[hablante]["pos"])
@@ -148,7 +157,7 @@ def _pistas(p):
             pista[pj] = d
             # el estado al final del beat
             st["pos"], st["yaw"], st["accion"], st["emocion"] = d["pos1"], d["yaw1"], acc, d["emocion"]
-            if d["pos1"] != d["pos0"] and len(otros):
+            if (d["pos1"] != d["pos0"] and len(otros)) or pj in b.get("orienta", {}):
                 st["yaw"] = d["yaw1"]
         p.pistas.append(pista)
 
@@ -335,7 +344,8 @@ def _eventos(p):
         if b.get("luz") == "enciende":
             p.apagones.setdefault(f["escena"], []).append((f["t0"] + 0.1, "on"))
             p.sfx.append((f["t0"] + 0.08, "clic"))
-    p.giro = next((f["t0"] for f in p.beats if f["beat"].get("giro")), p.total * 0.7)
+    p.giro = next((f["t0"] + f["negro"] for f in p.beats if f["beat"].get("giro")), p.total * 0.7)
+    p.negros = [(f["t0"], f["t0"] + f["negro"]) for f in p.beats if f["negro"] > 0]
     p.escenas_t = []
     for i in range(len(p.sets)):
         fs = [f for f in p.beats if f["escena"] == i]
@@ -392,6 +402,11 @@ def post_en(p, t):
             fade = max(fade, (t - (t1 - 0.2)) / 0.2)
     if t < 0.12:
         fade = 1 - t / 0.12
+    for a, b in p.negros:          # corte a negro seco y vuelta en 3 fotogramas
+        if a <= t < b:
+            fade = 1.0
+        elif b <= t < b + 0.05:
+            fade = max(fade, 1 - (t - b) / 0.05)
     post["fade"] = fade
     return post
 

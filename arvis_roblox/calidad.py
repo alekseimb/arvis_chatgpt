@@ -143,12 +143,13 @@ def imagen_tecnica(mp4, informe, carpeta):
             yr, yd = _luma(ref), _luma(dec)
             nr, nd = nitidez(yr), nitidez(yd)
             filas.append({"t": r["t"], "ssim": round(ssim(yr, yd), 4), "psnr": psnr(ref, dec),
-                          "nitidez_ref": round(nr, 1), "nitidez_mp4": round(nd, 1), "nitidez_ratio": round(nd / max(nr, 1e-6), 3),
+                          "nitidez_ref": round(nr, 1), "nitidez_mp4": round(nd, 1),
+                          "nitidez_ratio": round(nd / nr, 3) if nr >= 5 else 1.0,      # fotograma casi liso (negro): no cuenta
                           "bloques": round(bloques(yd), 3), "brillo": round(float(yd.mean()), 1)})
     return {"fotogramas": filas,
             "ssim_min": min(f["ssim"] for f in filas), "psnr_min": min(f["psnr"] for f in filas),
             "nitidez_ratio_min": min(f["nitidez_ratio"] for f in filas),
-            "nitidez_mediana": round(float(np.median([f["nitidez_mp4"] for f in filas])), 1),
+            "nitidez_mediana": round(float(np.median([f["nitidez_mp4"] for f in filas if f["nitidez_ref"] >= 5] or [0.0])), 1),
             "bloques_max": max(f["bloques"] for f in filas)}
 
 

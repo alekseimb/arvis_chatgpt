@@ -161,3 +161,46 @@ def test_proyeccion_encuadre():
     assert abs(x) < 1e-6 and abs(y) < 1e-6 and z > 0
     assert render.proyectar(cam, (0, 1.6, 8))[2] < 0        # detrás de la cámara
     assert abs(render.proyectar(cam, (5, 1.6, 0))[0]) > 1   # fuera del encuadre
+
+
+# ---------------------------------------------------------------- rótulo, corte a negro y orientación (RB-0022)
+def test_campos_rotulo_negro_orienta(banco, rep):
+    h = next(x for x in banco if x["id"] == "RB-0022")
+    assert historias.validar(h, rep)[0] == []
+    mala = copy.deepcopy(h)
+    b = mala["escenas"][1]["beats"][4]
+    b["negro"] = 0.9
+    b["rotulo"] = "x" * 41
+    b["orienta"] = {"leo": "no_existe"}
+    err = " ".join(historias.validar(mala, rep)[0])
+    assert "negro" in err and "rotulo" in err and "orienta" in err
+
+
+def test_corte_a_negro_y_rotulo(banco, rep, tmp_path):
+    h = next(x for x in banco if x["id"] == "RB-0022")
+    p = director.preparar(h, rep)
+    f = next(f for f in p.beats if f["beat"].get("giro"))
+    assert f["negro"] == 0.5 and p.giro == pytest.approx(f["t0"] + 0.5)
+    assert director.post_en(p, f["t0"] + 0.2)["fade"] == 1.0
+    assert director.post_en(p, f["t0"] + 0.7)["fade"] == 0.0
+    ass = tmp_path / "s.ass"
+    subtitulos.generar(p, str(ass))
+    txt = ass.read_text(encoding="utf-8")
+    assert "Rotulo" in txt and "NO MIRES DETRÁS DE TI" in txt
+    # en el giro, Leo mira hacia la calle (de espaldas a la sombra que aparece detrás)
+    k = p.beats.index(f)
+    sx, sz = p.pistas[k]["sombra"]["pos0"]
+    lx, lz = p.pistas[k]["leo"]["pos0"]
+    fr = personajes.frente(p.pistas[k]["leo"]["yaw1"])
+    assert fr[0] * (sx - lx) + fr[2] * (sz - lz) < 0
+
+
+def test_reencuadre_mantiene_la_cabeza_en_cuadro():
+    H = np.array([0.0, 1.7, 0.0])
+    eye = np.array([0.0, 1.8, 3.0])
+    lejos = np.array([3.0, 1.2, 0.0])                    # mirando muy a un lado: la cabeza queda fuera
+    x, _ = camara.en_pantalla(eye, lejos, H, 52)
+    assert abs(x) > 1
+    t = camara._reencuadrar(eye, lejos, H, 52)
+    x, y = camara.en_pantalla(eye, t, H, 52)
+    assert abs(x) <= 0.78 and abs(y) <= 0.78

@@ -367,6 +367,12 @@ def _calle(e, rng, v):
         e.marca(nombre, x, z, math.pi)
     e.marca("portal", 5.0, -6.0, -math.pi / 2)
     e.marca("centro", 1.5, 0.0, math.pi)
+    # marcas añadidas el 13/12/2026 (no cambian las anteriores): entrada por el fondo de la acera, junto al portal,
+    # una esquina para hablar en la acera y un sitio justo detrás de quien está junto al portal
+    e.marca("entrada", 3.9, -11.5, 0.0)
+    e.marca("acera_portal", 3.9, -8.0, math.pi / 2)
+    e.marca("esquina", 2.1, 3.5, math.pi)
+    e.marca("detras", 3.25, -9.4, 0.0)
     e.planos = [((-2.5, 2.2, 8.0), (2.0, 1.4, -3.0)), ((3.6, 5.5, -12.0), (0, 0.5, 0.0))]
     e.amb["radio"] = 18.0
     e.sonido = "viento" if noche else "ciudad"

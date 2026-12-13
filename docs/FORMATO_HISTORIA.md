@@ -45,11 +45,15 @@ un beat con `"giro": true` y un final que cierra (mejor con pregunta o frase que
 | `sfx` | notificacion, puerta, pasos, golpe, trueno, latido, cristal, telefono, susurro, campana, viento, clic, risa_lejana, corazon, chirrido, whoosh |
 | `luz` | parpadeo, apagon, enciende, destello (relámpago), linterna |
 | `pausa` | Segundos de silencio extra después del beat |
+| `rotulo` | Mensaje grande en pantalla (≤ 40 caracteres) durante el beat; sustituye a los subtítulos de ese beat |
+| `negro` | Corte a negro de 0,1–0,5 s al empezar el beat (la voz y el golpe del giro llegan después del negro) |
+| `orienta` | `{personaje: marca}`: hacia dónde mira, aunque otro hable (p. ej. de espaldas a algo que aparece detrás) |
 | `giro` | `true` en el beat del giro (uno por historia) |
 
 ## Personajes (datos/personajes.json)
 
-leo · mia · dani · sofi · ruiz (conserje) · carla (hermana de Leo) · sombra (figura sin rostro).
+leo · mia · dani · sofi · ruiz (conserje) · carla (hermana de Leo) · sombra (figura sin rostro) ·
+npc_portal y npc_esquina (NPC de la ciudad, ropa gris igual, voz seria).
 
 ## Escenarios y sus marcas
 
@@ -62,7 +66,7 @@ leo · mia · dani · sofi · ruiz (conserje) · carla (hermana de Leo) · sombr
 | hospital | fondo, camilla, medio, entrada, pasillo, puerta, centro |
 | sotano | escalera, caldera, cajas, estanteria, centro |
 | salon | sofa, tele, ventana, puerta, centro |
-| calle | acera, acera_lejos, coche, cruce, portal, centro |
+| calle | acera, acera_lejos, coche, cruce, portal, centro, entrada, acera_portal, esquina, detras |
 | parque | camino_lejos, camino, banco, entrada, columpio, centro |
 
 ## Reglas editoriales
