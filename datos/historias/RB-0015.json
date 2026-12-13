@@ -18,7 +18,7 @@
    "beats": [
     {
      "voz": "narrador",
-     "texto": "Todas las noches, a las doce, el columpio del parque se mueve solo.",
+     "texto": "Cada noche, a las doce, el columpio se mueve solo.",
      "foco": "leo",
      "sfx": "chirrido",
      "accion": {

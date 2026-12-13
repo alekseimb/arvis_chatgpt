@@ -18,7 +18,7 @@
    "beats": [
     {
      "voz": "narrador",
-     "texto": "Cada noche, el mismo coche rojo aparcaba delante de la casa de Mía.",
+     "texto": "Cada noche, un coche rojo vigilaba la casa de Mía.",
      "foco": "mia",
      "accion": {
       "mia": "mira"

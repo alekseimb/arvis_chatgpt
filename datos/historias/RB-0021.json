@@ -1,0 +1,114 @@
+{
+ "id": "RB-0021",
+ "titulo": "El timbre sonó desde dentro",
+ "genero": "terror",
+ "portada": "No abras",
+ "personajes": [
+  "carla",
+  "leo",
+  "sombra"
+ ],
+ "escenas": [
+  {
+   "escenario": "salon",
+   "variante": "apagon",
+   "posiciones": {
+    "carla": "sofa",
+    "leo": "ventana"
+   },
+   "beats": [
+    {
+     "voz": "narrador",
+     "texto": "Durante el apagón, alguien llamó al timbre.",
+     "sfx": "campana",
+     "foco": "carla",
+     "emocion": "sorpresa"
+    },
+    {
+     "voz": "carla",
+     "texto": "No abras. Papá tiene llaves.",
+     "emocion": "miedo"
+    },
+    {
+     "voz": "leo",
+     "texto": "¿Y si es papá y se le han olvidado?",
+     "emocion": "sospecha",
+     "mover": {
+      "leo": "puerta"
+     }
+    },
+    {
+     "voz": "narrador",
+     "texto": "Leo miró por la mirilla. No había nadie.",
+     "foco": "leo",
+     "emocion": "sospecha",
+     "accion": {
+      "leo": "mira"
+     }
+    },
+    {
+     "voz": "leo",
+     "texto": "No hay nadie, Carla. Ni siquiera huellas en la nieve.",
+     "emocion": "sospecha"
+    },
+    {
+     "voz": "narrador",
+     "texto": "Pero el timbre volvió a sonar. Esta vez, desde dentro de la casa.",
+     "giro": true,
+     "sfx": "campana",
+     "luz": "parpadeo",
+     "foco": "carla",
+     "emocion": "miedo",
+     "reaccion": {
+      "leo": "miedo"
+     }
+    },
+    {
+     "voz": "carla",
+     "texto": "Leo… ese es el timbre del sótano.",
+     "emocion": "miedo"
+    },
+    {
+     "voz": "leo",
+     "texto": "Carla, nuestra casa no tiene sótano.",
+     "emocion": "miedo",
+     "accion": {
+      "leo": "tiembla"
+     }
+    },
+    {
+     "voz": "sombra",
+     "texto": "Ahora sí lo tiene.",
+     "aparece": [
+      "sombra@tele"
+     ],
+     "emocion": "malvado",
+     "sfx": "golpe",
+     "plano": "contrapicado"
+    },
+    {
+     "voz": "narrador",
+     "texto": "Cuando volvió la luz, en el salón había una puerta nueva. Y alguien llamaba desde el otro lado. ¿La abrirías?",
+     "luz": "enciende"
+    }
+   ]
+  }
+ ],
+ "seo": {
+  "descripcion": "Un apagón, un timbre y nadie en la puerta. El segundo timbre suena desde dentro.",
+  "hashtags": [
+   "#historias",
+   "#terror",
+   "#apagon",
+   "#animacion",
+   "#shorts"
+  ]
+ },
+ "editorial": {
+  "gancho": 9,
+  "originalidad": 8,
+  "narrativa": 8,
+  "final": 9,
+  "autor": "ARVIS (Claude) 13/12/2026"
+ }
+}

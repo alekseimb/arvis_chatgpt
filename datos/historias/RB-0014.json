@@ -19,7 +19,7 @@
    "beats": [
     {
      "voz": "narrador",
-     "texto": "El reto era sencillo: aguantar cinco minutos en el hospital abandonado.",
+     "texto": "El reto: aguantar cinco minutos en el hospital abandonado.",
      "foco": "mia",
      "luz": "linterna",
      "accion": {

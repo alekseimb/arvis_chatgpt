@@ -18,7 +18,7 @@
    "beats": [
     {
      "voz": "narrador",
-     "texto": "Cada noche, Carla bajaba al sótano y volvía con las manos manchadas.",
+     "texto": "Cada noche, Carla volvía del sótano con las manos manchadas.",
      "foco": "carla",
      "accion": {
       "carla": "mira"

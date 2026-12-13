@@ -1,9 +1,9 @@
 name: Pregunta diaria de ARVIS
 
+# Sustituido el 13/12/2026 por «ARVIS ROBLOX · producción diaria» (produccion-diaria.yml).
+# Ya no se programa: nunca llegó a crear una pregunta porque GitHub lo lanzaba con horas de retraso y el script
+# solo actuaba a las 01:47 exactas. Se conserva por si se quiere lanzar a mano.
 on:
-  schedule:
-    # Ambos horarios UTC cubren CET y CEST; el script filtra por hora local.
-    - cron: "47 0,23 * * *"
   workflow_dispatch:
 
 permissions:

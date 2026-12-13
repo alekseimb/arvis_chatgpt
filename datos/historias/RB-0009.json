@@ -18,7 +18,7 @@
    "beats": [
     {
      "voz": "narrador",
-     "texto": "Cada mañana, Mía encontraba una nota en su pupitre escrita con su propia letra.",
+     "texto": "Mía encontraba notas en su pupitre. Con su propia letra.",
      "foco": "mia",
      "accion": {
       "mia": "mira"

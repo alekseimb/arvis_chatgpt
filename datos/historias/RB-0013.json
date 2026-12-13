@@ -19,7 +19,7 @@
    "beats": [
     {
      "voz": "narrador",
-     "texto": "El conserje les prohibió bajar al sótano del colegio. Así que bajaron.",
+     "texto": "Les prohibieron bajar al sótano del colegio. Así que bajaron.",
      "foco": "dani",
      "accion": {
       "dani": "mira"

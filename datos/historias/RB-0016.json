@@ -1,0 +1,102 @@
+{
+ "id": "RB-0016",
+ "titulo": "Mi mejor amigo dejó que me culparan",
+ "genero": "traicion",
+ "portada": "¿Quién robó el examen?",
+ "personajes": [
+  "leo",
+  "dani",
+  "sofi"
+ ],
+ "escenas": [
+  {
+   "escenario": "aula",
+   "variante": "dia",
+   "posiciones": {
+    "leo": "pupitre",
+    "dani": "pupitre2",
+    "sofi": "puerta"
+   },
+   "beats": [
+    {
+     "voz": "narrador",
+     "texto": "Alguien robó el examen de mates. Y culparon a Leo.",
+     "foco": "leo",
+     "emocion": "triste",
+     "accion": {
+      "leo": "tapa_cara"
+     }
+    },
+    {
+     "voz": "leo",
+     "texto": "Yo no he sido. Ni siquiera sé dónde lo guarda el profe.",
+     "emocion": "enfado"
+    },
+    {
+     "voz": "dani",
+     "texto": "Tranquilo, Leo. Yo te creo.",
+     "emocion": "feliz"
+    },
+    {
+     "voz": "narrador",
+     "texto": "Pero Sofi había visto algo en la mochila de Dani.",
+     "foco": "sofi",
+     "accion": {
+      "sofi": "brazos_cruzados"
+     }
+    },
+    {
+     "voz": "sofi",
+     "texto": "Dani, ¿por qué llevas el examen en tu mochila?",
+     "emocion": "sospecha",
+     "mover": {
+      "sofi": "centro"
+     }
+    },
+    {
+     "voz": "narrador",
+     "texto": "Dani se quedó blanco. Lo había cogido él. Y había dejado que culparan a su mejor amigo.",
+     "giro": true,
+     "sfx": "latido",
+     "foco": "dani",
+     "emocion": "miedo",
+     "reaccion": {
+      "leo": "sorpresa"
+     }
+    },
+    {
+     "voz": "dani",
+     "texto": "Iba a suspender otra vez. No quería que mis padres se enfadaran.",
+     "emocion": "triste"
+    },
+    {
+     "voz": "leo",
+     "texto": "¿Y por eso dejaste que me castigaran a mí?",
+     "emocion": "enfado"
+    },
+    {
+     "voz": "narrador",
+     "texto": "Dani lo devolvió y pidió perdón delante de todos. ¿Tú le darías otra oportunidad?",
+     "plano": "dos"
+    }
+   ]
+  }
+ ],
+ "seo": {
+  "descripcion": "Leo es castigado por robar un examen. La verdad la sabe alguien muy cercano.",
+  "hashtags": [
+   "#historias",
+   "#traicion",
+   "#amistad",
+   "#animacion",
+   "#shorts"
+  ]
+ },
+ "editorial": {
+  "gancho": 8,
+  "originalidad": 7,
+  "narrativa": 8,
+  "final": 8,
+  "autor": "ARVIS (Claude) 13/12/2026"
+ }
+}

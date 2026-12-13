@@ -9,7 +9,7 @@
       "escenario": "dormitorio", "variante": "noche",
       "posiciones": {"leo": "cama"},
       "beats": [
-        {"voz": "narrador", "texto": "A las tres y tres de la mañana, el móvil de Leo vibró.", "accion": {"leo": "mira"}, "sfx": "notificacion", "foco": "leo", "emocion": "sorpresa"},
+        {"voz": "narrador", "texto": "A las tres y tres, el móvil de Leo vibró.", "accion": {"leo": "mira"}, "sfx": "notificacion", "foco": "leo", "emocion": "sorpresa"},
         {"voz": "leo", "texto": "¿Un mensaje de Dani? Si está castigado sin móvil.", "emocion": "sospecha"},
         {"voz": "narrador", "texto": "El mensaje decía: mira por la ventana.", "mover": {"leo": "ventana"}},
         {"voz": "leo", "texto": "Aquí no hay nada. Solo la calle vacía.", "emocion": "neutral", "accion": {"leo": "mira"}},

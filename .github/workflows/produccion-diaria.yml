@@ -1,0 +1,141 @@
+name: ARVIS ROBLOX · producción diaria
+
+# Prepara 3 Shorts para el día siguiente y los deja en un borrador privado de Releases (solo lo ve quien tiene
+# acceso de escritura al repositorio). No publica nada en YouTube: Aleksei los revisa y los sube a mano.
+# Tres horarios porque GitHub lanza las tareas programadas con retraso; la primera que llega hace el trabajo y las
+# demás ven que la entrega ya existe y terminan.
+on:
+  schedule:
+    - cron: "11 19 * * *"   # 20:11 Madrid (invierno)
+    - cron: "37 22 * * *"   # 23:37 Madrid
+    - cron: "23 3 * * *"    # 04:23 Madrid
+  workflow_dispatch:
+    inputs:
+      fecha:
+        description: "Fecha de la entrega (AAAA-MM-DD). Vacío = la que toca"
+        required: false
+        default: ""
+      n:
+        description: "Número de vídeos"
+        required: false
+        default: "3"
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: arvis-roblox-produccion
+  cancel-in-progress: false
+
+jobs:
+  producir:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ARVIS_ROBLOX_CACHE: ${{ github.workspace }}/.cache_arvis
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fecha que toca
+        id: f
+        run: |
+          F="${{ inputs.fecha }}"
+          if [ -z "$F" ]; then
+            F=$(python3 -c "import datetime as d, zoneinfo as z; n = d.datetime.now(z.ZoneInfo('Europe/Madrid')); print((n.date() + d.timedelta(days=1 if n.hour >= 14 else 0)).isoformat())")
+          fi
+          echo "fecha=$F" >> "$GITHUB_OUTPUT"
+          if gh release view "entrega-$F" > /dev/null 2>&1; then
+            echo "hecha=1" >> "$GITHUB_OUTPUT"; echo "La entrega $F ya existe: no hay nada que hacer."
+          else
+            echo "hecha=0" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Sistema (OpenGL por software, FFmpeg con libass y rubberband)
+        if: steps.f.outputs.hecha == '0'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg libegl1 libgl1-mesa-dri libgbm1 libcairo2 > /dev/null
+
+      - uses: actions/setup-python@v5
+        if: steps.f.outputs.hecha == '0'
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Paquetes de Python
+        if: steps.f.outputs.hecha == '0'
+        run: pip install -q -r requirements.txt
+
+      - name: Caché de modelos de voz, tipografía y voces ya generadas
+        if: steps.f.outputs.hecha == '0'
+        uses: actions/cache@v4
+        with:
+          path: .cache_arvis
+          key: arvis-roblox-v1-${{ github.run_id }}
+          restore-keys: arvis-roblox-v1-
+
+      - name: Pruebas del motor
+        if: steps.f.outputs.hecha == '0'
+        run: python -m pytest -q tests
+
+      - name: Producir
+        id: p
+        if: steps.f.outputs.hecha == '0'
+        run: |
+          set +e
+          python -m arvis_roblox.produccion dia --fecha "${{ steps.f.outputs.fecha }}" --n "${{ inputs.n || '3' }}"
+          echo "codigo=$?" >> "$GITHUB_OUTPUT"
+          exit 0
+
+      - name: Entregar (borrador privado en Releases)
+        if: steps.f.outputs.hecha == '0'
+        run: |
+          F="${{ steps.f.outputs.fecha }}"
+          if [ -f "entregas/$F/entrega.md" ]; then
+            gh release create "entrega-$F" --draft --title "Entrega $F" --notes-file "entregas/$F/entrega.md" \
+              entregas/$F/*.mp4 entregas/$F/*.jpg "entregas/$F/entrega.json"
+          else
+            echo "No hay vídeos aprobados para $F"
+          fi
+
+      - name: Guardar el estado (historias usadas, notas, errores)
+        if: steps.f.outputs.hecha == '0'
+        run: |
+          git config user.name "ARVIS"
+          git config user.email "arvis@users.noreply.github.com"
+          git add datos/estado.json
+          if ! git diff --cached --quiet; then
+            git commit -qm "ARVIS ROBLOX: estado tras la entrega ${{ steps.f.outputs.fecha }}"
+            for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done
+          fi
+
+      - name: Avisar a Aleksei (comentario en la incidencia de entregas)
+        if: steps.f.outputs.hecha == '0'
+        run: |
+          F="${{ steps.f.outputs.fecha }}"
+          N=$(gh issue list --state open --label entregas --json number --jq '.[0].number')
+          if [ -z "$N" ]; then
+            gh label create entregas --color 0E8A16 --description "Avisos de ARVIS ROBLOX" 2>/dev/null || true
+            N=$(gh issue create --title "ARVIS ROBLOX · avisos de entregas" --label entregas \
+                --body "Aquí ARVIS avisa cada día de los vídeos listos. Los vídeos están en Releases (borradores privados)." | grep -o '[0-9]*$')
+          fi
+          MSG=$(python3 - "$F" <<'PY'
+          import json, os, sys
+          f = sys.argv[1]
+          r = json.load(open("out/resumen.json")) if os.path.exists("out/resumen.json") else {}
+          e = json.load(open("entregas/%s/entrega.json" % f)) if os.path.exists("entregas/%s/entrega.json" % f) else {"videos": []}
+          notas = ", ".join("%s %.1f" % (v["franja"], v["nota"]) for v in e["videos"])
+          ok = len(e["videos"])
+          lineas = []
+          if ok == 0:
+              lineas.append("NECESITA TU INTERVENCIÓN: no se ha podido preparar ningún vídeo para %s. Revisa el registro de la ejecución." % f)
+          else:
+              lineas.append("Entrega %s lista: %d vídeo(s) (%s). Están en Releases → borrador «Entrega %s»." % (f, ok, notas, f))
+          if r.get("dias_de_reserva", 9) <= 2:
+              lineas.append("Quedan historias para %d día(s): pide a ARVIS «escribe historias nuevas»." % r.get("dias_de_reserva", 0))
+          print("\n\n".join(lineas))
+          PY
+          )
+          gh issue comment "$N" --body "$MSG"

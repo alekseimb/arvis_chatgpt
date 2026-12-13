@@ -1,0 +1,111 @@
+{
+ "id": "RB-0018",
+ "titulo": "El secreto del vecino de los martes",
+ "genero": "secreto",
+ "portada": "¿Adónde va los martes?",
+ "personajes": [
+  "mia",
+  "ruiz"
+ ],
+ "escenas": [
+  {
+   "escenario": "calle",
+   "variante": "tarde",
+   "posiciones": {
+    "mia": "acera",
+    "ruiz": "portal"
+   },
+   "beats": [
+    {
+     "voz": "narrador",
+     "texto": "El señor Ruiz nunca sale de casa. Excepto los martes.",
+     "foco": "ruiz",
+     "accion": {
+      "ruiz": "mira"
+     }
+    },
+    {
+     "voz": "mia",
+     "texto": "Siempre vuelve con una caja enorme. ¿Qué habrá dentro?",
+     "emocion": "sospecha"
+    },
+    {
+     "voz": "narrador",
+     "texto": "Un martes, Mía decidió seguirlo.",
+     "mover": {
+      "ruiz": "cruce",
+      "mia": "centro"
+     },
+     "sfx": "pasos"
+    },
+    {
+     "voz": "narrador",
+     "texto": "El señor Ruiz se paró, se dio la vuelta… y la miró.",
+     "foco": "ruiz",
+     "emocion": "sospecha",
+     "reaccion": {
+      "mia": "miedo"
+     }
+    },
+    {
+     "voz": "ruiz",
+     "texto": "¿Me estabas siguiendo, Mía?",
+     "emocion": "sospecha"
+    },
+    {
+     "voz": "mia",
+     "texto": "Perdón. Es que nunca sale. ¿Qué lleva en esa caja?",
+     "emocion": "sorpresa"
+    },
+    {
+     "voz": "narrador",
+     "texto": "Dentro había una nariz roja. Llevaba diez años haciendo de payaso gratis en el hospital infantil.",
+     "giro": true,
+     "sfx": "campana",
+     "foco": "ruiz",
+     "emocion": "feliz",
+     "reaccion": {
+      "mia": "sorpresa"
+     }
+    },
+    {
+     "voz": "ruiz",
+     "texto": "Los martes hago reír a niños que lo están pasando mal.",
+     "emocion": "feliz"
+    },
+    {
+     "voz": "mia",
+     "texto": "¿Y por qué es un secreto?",
+     "emocion": "sorpresa"
+    },
+    {
+     "voz": "ruiz",
+     "texto": "Porque lo bueno no se hace para que lo vean.",
+     "emocion": "feliz"
+    },
+    {
+     "voz": "narrador",
+     "texto": "Desde entonces, los martes hay dos payasos. ¿Adivinas quién es el otro?",
+     "plano": "dos"
+    }
+   ]
+  }
+ ],
+ "seo": {
+  "descripcion": "El vecino más serio de la calle solo sale los martes con una caja enorme. Mía descubre por qué.",
+  "hashtags": [
+   "#historias",
+   "#secretos",
+   "#vecinos",
+   "#animacion",
+   "#shorts"
+  ]
+ },
+ "editorial": {
+  "gancho": 8,
+  "originalidad": 8,
+  "narrativa": 8,
+  "final": 8,
+  "autor": "ARVIS (Claude) 13/12/2026"
+ }
+}

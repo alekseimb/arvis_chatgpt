@@ -18,7 +18,7 @@
    "beats": [
     {
      "voz": "narrador",
-     "texto": "Dani encontró un móvil en un banco. La pantalla decía: no te sientes.",
+     "texto": "El móvil que encontró Dani decía: no te sientes.",
      "foco": "dani",
      "sfx": "notificacion",
      "emocion": "sospecha",

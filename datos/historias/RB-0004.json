@@ -19,7 +19,7 @@
    "beats": [
     {
      "voz": "narrador",
-     "texto": "Mía y Dani se perdieron en el bosque justo al anochecer.",
+     "texto": "Mía y Dani se perdieron en el bosque de noche.",
      "foco": "mia",
      "accion": {
       "mia": "mira",

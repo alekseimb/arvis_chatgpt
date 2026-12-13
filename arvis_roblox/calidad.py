@@ -96,8 +96,8 @@ def evaluar(h, informe, carpeta, otras=(), shas_previos=(), reparto=None):
     puertas["personajes"] = all(p in reparto for p in h["personajes"]) if reparto else True
     sims = [(historias.similitud(h, o), o["id"]) for o in otras if o["id"] != h["id"]]
     max_sim = max(sims)[0] if sims else 0.0
-    sha = historias_sha = sha256(mp4)
-    puertas["sin_duplicados"] = max_sim <= 0.5 and historias_sha not in set(shas_previos)
+    sha = sha256(mp4)
+    puertas["sin_duplicados"] = max_sim <= 0.5 and sha not in set(shas_previos)
 
     beats = informe["beats"]
     planos = informe["planos"]
@@ -106,7 +106,8 @@ def evaluar(h, informe, carpeta, otras=(), shas_previos=(), reparto=None):
     # 1) gancho (15)
     fin_gancho = beats[0]["voz_t1"] if beats else 99
     primer_corte = planos[1]["t0"] if len(planos) > 1 else 99
-    g = ed["gancho"] * 0.9 + 3.0 * (fin_gancho <= 3.6) + 1.5 * (primer_corte <= 3.8) + 1.5 * bool(h.get("portada"))
+    rapidez = min(1.0, max(0.0, (5.0 - fin_gancho) / 1.8))       # 1 si el gancho acaba antes de 3,2 s; 0 a partir de 5 s
+    g = ed["gancho"] * 0.9 + 3.0 * rapidez + 1.5 * (primer_corte <= 4.6) + 1.5 * bool(h.get("portada"))
     # 2) originalidad (15)
     o = ed["originalidad"] + (5 if max_sim <= 0.15 else 3 if max_sim <= 0.25 else 1 if max_sim <= 0.35 else 0)
     # 3) narrativa (15)
@@ -127,7 +128,7 @@ def evaluar(h, informe, carpeta, otras=(), shas_previos=(), reparto=None):
     silencios_largos = [s for s in m["silencios"] if s > 1.6]
     sy = (6 if fuera == 0 else max(0, 6 - fuera)) + 4 * lufs_ok + 2 * pico_ok + 3 * (not silencios_largos)
     # 6) retención potencial (15)
-    r = ((4 if dur <= 50 else 2.5) + (4 if medio <= 3.5 else 2 if medio <= 4.5 else 0) + 3 * (fin_gancho <= 3.6)
+    r = ((4 if dur <= 50 else 2.5) + (4 if medio <= 3.5 else 2 if medio <= 4.5 else 0) + 3 * rapidez
          + 2 * (len(informe["sfx"]) >= 2) + 2 * bool(h.get("portada")))
     # 7) final (10)
     ultimo = h["escenas"][-1]["beats"][-1]["texto"].strip()

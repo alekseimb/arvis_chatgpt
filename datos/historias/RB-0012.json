@@ -18,7 +18,7 @@
    "beats": [
     {
      "voz": "narrador",
-     "texto": "A las tres de la mañana, la tele del salón se encendió sola.",
+     "texto": "A las tres, la tele del salón se encendió sola.",
      "sfx": "clic",
      "foco": "carla",
      "emocion": "sorpresa"

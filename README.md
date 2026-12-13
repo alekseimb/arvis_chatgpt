@@ -1,33 +1,59 @@
-# ARVIS 4.0 — Maestro
+# ARVIS ROBLOX 4.0
 
-Sistema gratuito para preparar 3 YouTube Shorts diarios para **Maestro (@el_maestro_777)**.
+Sistema autónomo que prepara cada día **3 Shorts de historias originales** (terror, misterio, traiciones, secretos y
+giros inesperados), en español, verticales 9:16 y de 35–60 s. Coste: 0 €. **No publica nada:** deja los vídeos en un
+borrador privado de *Releases* para que Aleksei los revise y los suba a mano.
 
-## Estado actual
+## Cómo funciona (sin trabajo manual)
 
-- [x] Repositorio y automatización inicial.
-- [x] Pregunta diaria de temática mediante GitHub Issues.
-- [ ] Investigación y guiones automatizados.
-- [ ] Render vertical con voz, subtítulos y recursos visuales.
-- [ ] Revisión de calidad y artefactos MP4.
-- [ ] Autorización OAuth de YouTube y publicación.
-- [ ] Prueba completa antes de activar publicaciones.
+| Paso | Agente | Módulo |
+| --- | --- | --- |
+| Elige 3 historias distintas (género, sitio y reparto) y sin repetir | STORY DIRECTOR | `historias.elegir` |
+| Banco de historias originales con gancho, giro y final; validador | SCREENWRITER | `datos/historias/`, `historias.validar` |
+| 7 personajes propios y 9 escenarios hechos por código, texturas y caras | VISUAL DESIGNER | `personajes`, `escenarios`, `texturas` |
+| 12 tipos de plano, cámara que no atraviesa paredes ni muebles | ROBLOX CAMERA | `camara`, `director` |
+| Voces por personaje, música y efectos propios, subtítulos, montaje FFmpeg | VIDEO EDITOR | `voz`, `audio`, `subtitulos`, `editor` |
+| Controles medidos y nota de 7 criterios (mínimo 85) | QUALITY AUDITOR | `calidad` |
+| Paquete diario con título, descripción y franja; aviso | YOUTUBE MANAGER | `entrega`, flujo de GitHub Actions |
 
-**Modo inicial: seguro / sin publicación.** No se sube nada a YouTube hasta configurar OAuth y aprobar una prueba.
+Todo se renderiza en 3D por software (OpenGL de Mesa, sin GPU) con un motor propio de piezas: estética de juego de
+bloques **sin usar Roblox, sus avatares ni su logotipo**. Por eso los títulos y descripciones no mencionan Roblox.
 
-## Cómo indicar el tema
+## Cada día
 
-Cada día se abrirá una incidencia en este repositorio con el título "ARVIS — Tema del día — AAAA-MM-DD". Responde con un comentario indicando el tema. Puedes añadir enfoque, público o estilo.
+El flujo `.github/workflows/produccion-diaria.yml` se lanza a las 20:11, 23:37 y 04:23 (Madrid). La primera ejecución
+que llega prepara la entrega del día siguiente; las demás ven que ya existe y terminan. Al acabar:
 
-Ejemplo: Misterios del océano, tono intrigante, datos reales y sorprendentes.
+- Releases → borrador **«Entrega AAAA-MM-DD»**: `1200_RB-NNNN.mp4`, `1700_…`, `2100_…`, sus portadas y `entrega.md`
+  con título, descripción y nota de cada vídeo. Los borradores solo los ve quien tiene acceso de escritura.
+- Comentario en la incidencia «ARVIS ROBLOX · avisos de entregas» (te llega como notificación de GitHub).
+- `datos/estado.json` guarda qué historias se usaron, sus notas y los errores.
 
-## Horarios
+Si una historia no llega a 85 o falla un control, no se entrega y entra la siguiente.
 
-Objetivo: 01:47, 08:47 y 14:47, hora de Madrid. GitHub Actions usa cron UTC y puede retrasar ejecuciones; el workflow contempla horario de invierno/verano, pero no garantiza ejecución exacta al minuto.
+## Órdenes útiles
 
-## Requisitos para publicar
+```bash
+python -m arvis_roblox.produccion validar          # revisa el banco de historias
+python -m arvis_roblox.produccion estado           # historias libres y días de reserva
+python -m arvis_roblox.produccion historia RB-0001 # monta un vídeo suelto y lo puntúa
+python -m arvis_roblox.produccion historia RB-0001 --previa   # hoja con un fotograma por plano (segundos)
+python -m arvis_roblox.produccion dia --fecha 2026-12-14
+python -m pytest -q tests
+```
 
-La publicación requiere credenciales OAuth 2.0 de un canal de YouTube y secretos configurados en GitHub. Nunca pegues claves, contraseñas ni tokens en Issues o en el código.
+## Añadir historias
 
-## Coste y límites
+Formato en [`docs/FORMATO_HISTORIA.md`](docs/FORMATO_HISTORIA.md). Cada historia es un JSON en `datos/historias/`.
+Pide a ARVIS en el chat del Proyecto: «escribe 21 historias nuevas para ROBLOX»; las valida y las sube.
 
-El proyecto evita servicios de pago y no requiere que el Mac esté encendido. GitHub Actions tiene cuotas y límites; los recursos gratuitos externos también pueden cambiar. No se promete disponibilidad ilimitada ni viralidad.
+## Licencias de lo que aparece en los vídeos
+
+- Personajes, escenarios, texturas, caras, animación, música y efectos: creados por código en este repositorio.
+- Voces: Kokoro-82M (Apache-2.0), en local. Tipografía: Lilita One (SIL Open Font License 1.1).
+- Sin vídeo generado de pago ni recursos de terceros. Krea no se usa: su plan gratuito no da licencia comercial.
+
+## Requisitos (los instala el flujo)
+
+Python 3.12, FFmpeg con libass y rubberband, Mesa (EGL), libcairo2 y `pip install -r requirements.txt`.
+En un Mac funciona igual (OpenGL de macOS); Kokoro y la tipografía se descargan de GitHub la primera vez.

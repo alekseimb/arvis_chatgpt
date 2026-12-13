@@ -1,0 +1,100 @@
+{
+ "id": "RB-0020",
+ "titulo": "El walkie que sabía mi nombre",
+ "genero": "inesperado",
+ "portada": "Sabe tu nombre",
+ "personajes": [
+  "dani",
+  "leo"
+ ],
+ "escenas": [
+  {
+   "escenario": "parque",
+   "variante": "dia",
+   "posiciones": {
+    "dani": "banco",
+    "leo": "columpio"
+   },
+   "beats": [
+    {
+     "voz": "narrador",
+     "texto": "Un walkie del parque llamó a Dani por su nombre.",
+     "foco": "dani",
+     "sfx": "clic",
+     "emocion": "sorpresa"
+    },
+    {
+     "voz": "dani",
+     "texto": "¿Has oído eso, Leo? ¡Este walkie sabe quién soy!",
+     "emocion": "sorpresa",
+     "accion": {
+      "dani": "senala"
+     }
+    },
+    {
+     "voz": "leo",
+     "texto": "Será un niño gastando bromas. Pasa de él.",
+     "emocion": "neutral"
+    },
+    {
+     "voz": "narrador",
+     "texto": "El walkie volvió a hablar: Dani, me debes cinco euros.",
+     "sfx": "clic",
+     "foco": "dani",
+     "emocion": "sorpresa"
+    },
+    {
+     "voz": "dani",
+     "texto": "¡Es verdad! Le debo cinco euros a… ¡a Leo!",
+     "emocion": "sospecha",
+     "mover": {
+      "dani": "centro"
+     }
+    },
+    {
+     "voz": "narrador",
+     "texto": "Leo tenía la mano en el bolsillo. Y en el bolsillo, el otro walkie.",
+     "giro": true,
+     "sfx": "golpe",
+     "foco": "leo",
+     "emocion": "feliz"
+    },
+    {
+     "voz": "leo",
+     "texto": "Vale, me has pillado. Pero me sigues debiendo cinco euros.",
+     "emocion": "feliz",
+     "accion": {
+      "leo": "rie"
+     }
+    },
+    {
+     "voz": "dani",
+     "texto": "Te los pago cuando me devuelvas el susto.",
+     "emocion": "enfado"
+    },
+    {
+     "voz": "narrador",
+     "texto": "Desde ese día, Dani nunca contesta a un walkie. ¿Tú habrías picado?",
+     "plano": "dos"
+    }
+   ]
+  }
+ ],
+ "seo": {
+  "descripcion": "Un walkie abandonado en el parque sabe el nombre de Dani. Y sabe lo que debe.",
+  "hashtags": [
+   "#historias",
+   "#humor",
+   "#giro",
+   "#animacion",
+   "#shorts"
+  ]
+ },
+ "editorial": {
+  "gancho": 8,
+  "originalidad": 8,
+  "narrativa": 7,
+  "final": 8,
+  "autor": "ARVIS (Claude) 13/12/2026"
+ }
+}

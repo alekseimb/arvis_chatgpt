@@ -20,7 +20,7 @@
    "beats": [
     {
      "voz": "narrador",
-     "texto": "Mía iba a ganar las elecciones de delegada. Hasta que alguien publicó su diario.",
+     "texto": "El diario de Mía apareció pegado por todo el colegio.",
      "foco": "mia",
      "emocion": "triste"
     },
@@ -39,7 +39,7 @@
     },
     {
      "voz": "narrador",
-     "texto": "Todo el pasillo se reía de las páginas pegadas en las taquillas.",
+     "texto": "Justo antes de las elecciones a delegada. Todo el pasillo se reía.",
      "sfx": "risa_lejana",
      "foco": "mia",
      "emocion": "triste"

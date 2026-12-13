@@ -4,7 +4,7 @@ import os
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATOS = os.path.join(RAIZ, "datos")
 HISTORIAS = os.path.join(DATOS, "historias")
-ESTADO = os.path.join(DATOS, "estado.json")
+ESTADO = os.environ.get("ARVIS_ROBLOX_ESTADO", os.path.join(DATOS, "estado.json"))
 CACHE = os.path.expanduser(os.environ.get("ARVIS_ROBLOX_CACHE", "~/.cache/arvis_roblox"))
 
 W, H = 1080, 1920                 # salida final (Shorts 9:16)

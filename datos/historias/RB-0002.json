@@ -19,7 +19,7 @@
    "beats": [
     {
      "voz": "narrador",
-     "texto": "En el colegio de Mía hay una taquilla que nadie puede abrir: la trece.",
+     "texto": "Nadie ha podido abrir nunca la taquilla trece.",
      "foco": "mia",
      "accion": {
       "mia": "mira"

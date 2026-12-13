@@ -123,6 +123,8 @@ def validar(h, reparto):
         err.append("%d palabras: hacen falta %d–%d para 35–60 s" % (n, *PALABRAS))
     if bs and len(bs[0]["texto"].split()) > 14:
         err.append("gancho de más de 14 palabras")
+    elif bs and len(bs[0]["texto"].split()) > 10:
+        av.append("gancho de más de 10 palabras: puede pasar de 3,6 s y bajar la nota")
     if giros != 1:
         err.append("tiene que haber exactamente un beat con \"giro\": true (hay %d)" % giros)
     if len(h.get("portada", "").split()) > 5:

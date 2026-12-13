@@ -18,7 +18,7 @@
    "beats": [
     {
      "voz": "narrador",
-     "texto": "Nadie entra en el hospital abandonado. Pero Sofi quería enseñarle algo a Leo.",
+     "texto": "Sofi quería enseñarle a Leo algo del hospital abandonado.",
      "foco": "sofi",
      "accion": {
       "sofi": "saluda"

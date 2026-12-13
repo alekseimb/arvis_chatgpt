@@ -1,0 +1,124 @@
+{
+ "id": "RB-0017",
+ "titulo": "Algo rascó la tienda de campaña",
+ "genero": "terror",
+ "portada": "No salgas de la tienda",
+ "personajes": [
+  "carla",
+  "leo",
+  "sombra"
+ ],
+ "escenas": [
+  {
+   "escenario": "bosque",
+   "variante": "noche",
+   "posiciones": {
+    "carla": "claro",
+    "leo": "camino"
+   },
+   "beats": [
+    {
+     "voz": "narrador",
+     "texto": "A medianoche, algo rascó la tienda de campaña.",
+     "foco": "leo",
+     "sfx": "chirrido",
+     "emocion": "sorpresa"
+    },
+    {
+     "voz": "leo",
+     "texto": "Carla, despierta. Hay algo ahí fuera.",
+     "emocion": "miedo"
+    },
+    {
+     "voz": "carla",
+     "texto": "Será un zorro. Duérmete ya.",
+     "emocion": "neutral",
+     "accion": {
+      "carla": "brazos_cruzados"
+     }
+    },
+    {
+     "voz": "narrador",
+     "texto": "Pero los zorros no saben decir tu nombre.",
+     "sfx": "susurro",
+     "luz": "parpadeo",
+     "foco": "leo",
+     "emocion": "miedo"
+    },
+    {
+     "voz": "narrador",
+     "texto": "Leo encendió la linterna y salió.",
+     "luz": "linterna",
+     "mover": {
+      "leo": "arboles"
+     }
+    },
+    {
+     "voz": "leo",
+     "texto": "¿Hola? ¿Hay alguien?",
+     "emocion": "miedo",
+     "accion": {
+      "leo": "mira"
+     }
+    },
+    {
+     "voz": "narrador",
+     "texto": "Algo crujió entre las ramas. Muy cerca.",
+     "sfx": "chirrido",
+     "foco": "leo",
+     "emocion": "miedo",
+     "accion": {
+      "leo": "tiembla"
+     }
+    },
+    {
+     "voz": "narrador",
+     "texto": "Entre los árboles había una figura sin cara. Y tenía el móvil de Carla.",
+     "aparece": [
+      "sombra@camino_lejos"
+     ],
+     "foco": "sombra",
+     "giro": true,
+     "sfx": "golpe",
+     "reaccion": {
+      "leo": "miedo"
+     }
+    },
+    {
+     "voz": "sombra",
+     "texto": "Carla me invitó. Sabía que vendrías.",
+     "emocion": "malvado"
+    },
+    {
+     "voz": "carla",
+     "texto": "Leo… yo no he invitado a nadie.",
+     "emocion": "miedo",
+     "reaccion": {
+      "leo": "miedo"
+     }
+    },
+    {
+     "voz": "narrador",
+     "texto": "Carla nunca recuperó su móvil. Pero cada noche le llegan mensajes desde él. ¿Contestarías?"
+    }
+   ]
+  }
+ ],
+ "seo": {
+  "descripcion": "Una acampada, un ruido en la tienda y una voz que sabe tu nombre.",
+  "hashtags": [
+   "#historias",
+   "#terror",
+   "#acampada",
+   "#animacion",
+   "#shorts"
+  ]
+ },
+ "editorial": {
+  "gancho": 8,
+  "originalidad": 7,
+  "narrativa": 8,
+  "final": 8,
+  "autor": "ARVIS (Claude) 13/12/2026"
+ }
+}

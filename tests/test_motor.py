@@ -1,0 +1,125 @@
+"""Pruebas rápidas del motor (sin montar vídeos completos)."""
+import copy
+import datetime as dt
+import math
+
+import numpy as np
+import pytest
+
+from arvis_roblox import (animacion, camara, director, escenarios, historias, personajes, produccion, render,
+                          subtitulos, texturas)
+
+
+@pytest.fixture(scope="module")
+def rep():
+    return personajes.reparto()
+
+
+@pytest.fixture(scope="module")
+def banco():
+    return historias.todas()
+
+
+def test_reparto_valido(rep):
+    for pid, pj in rep.items():
+        assert personajes.validar(pid, pj) == []
+
+
+def test_banco_valido(banco, rep):
+    assert len(banco) >= 15
+    for h in banco:
+        err, _ = historias.validar(h, rep)
+        assert err == [], (h["id"], err)
+
+
+def test_banco_sin_parecidos(banco):
+    for i, a in enumerate(banco):
+        for b in banco[i + 1:]:
+            assert historias.similitud(a, b) < 0.25, (a["id"], b["id"])
+
+
+def test_validador_rechaza(banco, rep):
+    h = copy.deepcopy(banco[0])
+    h["escenas"][0]["beats"][0]["texto"] = "palabra " * 20
+    h["escenas"][0]["posiciones"]["leo"] = "marca_inventada"
+    h["titulo"] = "Historia de Roblox"
+    err, _ = historias.validar(h, rep)
+    assert any("gancho" in e for e in err)
+    assert any("marca" in e for e in err)
+    assert any("Roblox" in e for e in err)
+
+
+def test_eleccion_variada(banco, rep):
+    elegidas = historias.elegir(3, set(), banco, rep)
+    assert len(elegidas) == 3
+    assert len({h["genero"] for h in elegidas}) == 3
+
+
+def test_escenarios_todas_las_variantes():
+    for n in escenarios.ESCENARIOS:
+        for v in escenarios.VARIANTES:
+            e = escenarios.crear(n, v, 3)
+            cast, techo = e.piezas()
+            assert len(cast) > 5 and len(e.marcas) >= 4
+            x0, x1, z0, z1, _ = e.lim
+            for m, (x, z, _) in e.marcas.items():
+                assert x0 - 0.5 <= x <= x1 + 0.5 and z0 - 0.5 <= z <= z1 + 0.5, (n, m)
+
+
+def test_camara_dentro_de_limites():
+    e = escenarios.crear("pasillo", "noche", 1)
+    obst = camara.obstaculos(e.piezas()[0])
+    foco = {"cabeza": np.array([-0.5, 2.0, -0.7]), "frente": np.array([0, 0, 1.0])}
+    for tipo in camara.TIPOS:
+        aj = camara.ajustar(tipo, foco, [np.array([0.55, 2.0, 0.6])], e.lim, obst, [(0.55, 0.6)], 7,
+                            punto=(1.0, 1.1, -3.4), planos_set=e.planos)
+        for u in (0.0, 0.5, 1.0):
+            c = camara.plano(tipo, u, 3.0, foco, [np.array([0.55, 2.0, 0.6])], e.lim, 7, 0.0, (1.0, 1.1, -3.4), e.planos, aj)
+            x0, x1, z0, z1, techo = e.lim
+            assert x0 - 1e-6 <= c["eye"][0] <= x1 + 1e-6 and z0 - 1e-6 <= c["eye"][2] <= z1 + 1e-6, tipo
+
+
+def test_poses_finitas():
+    for a in animacion.ACCIONES:
+        for t in (0.0, 0.4, 1.3, 5.0):
+            p = animacion.pose(a, t)
+            assert all(math.isfinite(v) for v in (p["bob"], p["inclina"], p["cae"]))
+
+
+def test_personajes_piezas(rep):
+    for pid, pj in rep.items():
+        filas = personajes.piezas(pj, {"pos": (0, 0), "yaw": 0.3, "pose": animacion.pose("habla", 0.5), "expresion": "feliz"})
+        assert len(filas) >= 10
+        assert all(np.isfinite(f).all() for f in filas)
+
+
+def test_trozos_subtitulos():
+    pal = [{"w": w, "t0": i * 0.3, "t1": i * 0.3 + 0.25} for i, w in enumerate("Hola, ¿quién eres tú de verdad?".split())]
+    tr = subtitulos.trozos(pal)
+    assert sum(len(t) for t in tr) == len(pal)
+    assert all(len(t) <= 3 for t in tr)
+
+
+def test_fecha_objetivo():
+    from zoneinfo import ZoneInfo
+    z = ZoneInfo("Europe/Madrid")
+    assert produccion.fecha_objetivo(dt.datetime(2026, 12, 13, 20, 11, tzinfo=z)) == "2026-12-14"
+    assert produccion.fecha_objetivo(dt.datetime(2026, 12, 14, 9, 30, tzinfo=z)) == "2026-12-14"
+
+
+def test_texturas_y_caras():
+    capas, tiles = texturas.construir()
+    assert capas.shape[0] == len(tiles) == len(texturas.MATERIALES) + len(texturas.EXPRESIONES) * len(texturas.ESTILOS_CARA)
+    i = texturas.capa("cara:redondos:miedo")
+    assert capas[i, :, :, 3].max() == 255 and capas[i, :, :, 3].min() == 0
+
+
+def test_render_fotograma():
+    r = render.Renderizador(90, 160, 1, 256)
+    e = escenarios.crear("dormitorio", "noche", 0)
+    cast, techo = e.piezas()
+    amb = dict(e.amb, luces=e.luces)
+    b = r.dibujar(np.concatenate([cast, techo]), {"eye": (2, 1.8, 2.5), "target": (0, 1, 0), "fov": 55}, amb, e.post,
+                  n_sombra=len(cast))
+    img = np.frombuffer(b, np.uint8)
+    assert img.size == 90 * 160 * 3 and img.std() > 3

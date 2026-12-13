@@ -1,0 +1,112 @@
+{
+ "id": "RB-0019",
+ "titulo": "En la foto de clase sobraba una niña",
+ "genero": "misterio",
+ "portada": "Sobra una niña",
+ "personajes": [
+  "mia",
+  "sofi"
+ ],
+ "escenas": [
+  {
+   "escenario": "dormitorio",
+   "variante": "tarde",
+   "posiciones": {
+    "mia": "escritorio",
+    "sofi": "centro"
+   },
+   "beats": [
+    {
+     "voz": "narrador",
+     "texto": "En la foto de clase sobraba una niña.",
+     "foco": "mia",
+     "emocion": "sospecha",
+     "accion": {
+      "mia": "mira"
+     }
+    },
+    {
+     "voz": "mia",
+     "texto": "Somos veinte en clase. Y aquí salen veintiuna.",
+     "emocion": "sospecha"
+    },
+    {
+     "voz": "sofi",
+     "texto": "Esa niña lleva el uniforme antiguo del colegio.",
+     "emocion": "sospecha"
+    },
+    {
+     "voz": "narrador",
+     "texto": "Cada día, la niña de la foto estaba un poco más cerca de Mía.",
+     "luz": "parpadeo",
+     "sfx": "latido",
+     "foco": "mia",
+     "emocion": "miedo"
+    },
+    {
+     "voz": "mia",
+     "texto": "Ayer estaba en la última fila. Hoy está justo a mi lado.",
+     "emocion": "miedo"
+    },
+    {
+     "voz": "sofi",
+     "texto": "¿Y si no quiere asustarte? ¿Y si quiere decirte algo?",
+     "emocion": "neutral"
+    },
+    {
+     "voz": "narrador",
+     "texto": "Mía miró la foto con lupa. La niña sostenía un cartel: mira debajo de tu pupitre.",
+     "giro": true,
+     "sfx": "chirrido",
+     "foco": "mia",
+     "emocion": "sorpresa"
+    }
+   ]
+  },
+  {
+   "escenario": "aula",
+   "variante": "tarde",
+   "posiciones": {
+    "mia": "pupitre",
+    "sofi": "pupitre2"
+   },
+   "beats": [
+    {
+     "voz": "narrador",
+     "texto": "Debajo del pupitre había un diario de hace cincuenta años.",
+     "foco": "mia",
+     "accion": {
+      "mia": "agacha"
+     }
+    },
+    {
+     "voz": "mia",
+     "texto": "Es de una niña que se llamaba Mía. Como yo.",
+     "emocion": "sorpresa"
+    },
+    {
+     "voz": "narrador",
+     "texto": "Y la última página decía: te estaba esperando. ¿Seguirías leyendo?",
+     "plano": "dos"
+    }
+   ]
+  }
+ ],
+ "seo": {
+  "descripcion": "En la foto de clase aparece una niña que nadie conoce. Cada día está más cerca de Mía.",
+  "hashtags": [
+   "#historias",
+   "#misterio",
+   "#colegio",
+   "#animacion",
+   "#shorts"
+  ]
+ },
+ "editorial": {
+  "gancho": 9,
+  "originalidad": 8,
+  "narrativa": 8,
+  "final": 8,
+  "autor": "ARVIS (Claude) 13/12/2026"
+ }
+}

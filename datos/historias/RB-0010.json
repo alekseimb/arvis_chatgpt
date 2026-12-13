@@ -18,7 +18,7 @@
    "beats": [
     {
      "voz": "narrador",
-     "texto": "Cada noche, algo golpeaba el armario de Dani. Siempre tres veces.",
+     "texto": "Cada noche, algo golpeaba tres veces el armario de Dani.",
      "sfx": "golpe",
      "foco": "dani",
      "emocion": "miedo"
