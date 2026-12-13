@@ -317,12 +317,23 @@ def camara_en(p, t, estados):
     fo = {"cabeza": H, "frente": personajes.frente(est[foco]["yaw"])}
     clave = id(pl)
     if clave not in p.ajustes:
-        cuerpos = [est[o]["pos"] for o in est if o != foco]
+        # el ángulo y la distancia del plano se eligen con los personajes a mitad de plano (si alguien se mueve,
+        # con la posición del primer fotograma la cámara quedaba pegada o de lado el resto del plano)
+        tm = (pl["t0"] + pl["t1"]) / 2
+        est_m = dict(personajes_en(p, tm)) if abs(tm - t) > 0.05 else est
+        if foco in est_m:
+            Hm = personajes.punto_cabeza(pj, est_m[foco])
+            fo_m = {"cabeza": Hm, "frente": personajes.frente(est_m[foco]["yaw"])}
+            otros_m = sorted([personajes.punto_cabeza(p.reparto[o], est_m[o]) for o in est_m if o != foco],
+                             key=lambda v: np.linalg.norm(v - Hm))
+            cuerpos = [est_m[o]["pos"] for o in est_m if o != foco]
+        else:
+            fo_m, otros_m, cuerpos = fo, otros, [est[o]["pos"] for o in est if o != foco]
         obst = p.obst[p.beats[pl["beat"]]["escena"]]
-        aj = camara.ajustar(pl["tipo"], fo, otros, s.lim, obst, cuerpos, pl["semilla"], punto, s.planos)
+        aj = camara.ajustar(pl["tipo"], fo_m, otros_m, s.lim, obst, cuerpos, pl["semilla"], punto, s.planos)
         if aj is None:   # de frente no cabe: por encima del hombro del otro (le ve la cara) o plano general
-            pl["tipo"] = "hombro" if otros else "general"
-            aj = camara.ajustar(pl["tipo"], fo, otros, s.lim, obst, cuerpos, pl["semilla"], punto, s.planos) or (0.0, 0.6)
+            pl["tipo"] = "hombro" if otros_m else "general"
+            aj = camara.ajustar(pl["tipo"], fo_m, otros_m, s.lim, obst, cuerpos, pl["semilla"], punto, s.planos) or (0.0, 0.6)
         p.ajustes[clave] = aj
     return camara.plano(pl["tipo"], u, pl["t1"] - pl["t0"], fo, otros, s.lim, pl["semilla"], pl["temblor"], punto, s.planos,
                         p.ajustes[clave])
