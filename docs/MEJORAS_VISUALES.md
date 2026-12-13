@@ -128,4 +128,7 @@ personajes y escenarios originales (sin avatares, nombre ni logotipo de Roblox):
   de colores, calle más larga (76 m) y montes al fondo sobre un campo de hierba. Las marcas no cambian.
 - **Subtítulos:** Poppins Black (SIL OFL, de google/fonts) a 160 px, una palabra cada vez (las palabras cortas van
   con la siguiente), blanco con borde negro, con un pequeño «salto» al aparecer; el nombre de quien habla, encima.
+- Exportación: CRF 12 (antes 14). Con tanto detalle (adoquines, banderines, fachadas) el control de bloques marcó 1,21
+  en un plano con movimiento de RB-0022 (la referencia sin pérdida daba 1,02); con CRF 12 el bitrate sube a la cifra
+  que recomienda YouTube para 1080p60.
 - Coste de render: parecido (las piezas redondeadas son pocas por fotograma). 0 €.

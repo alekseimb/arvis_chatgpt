@@ -327,7 +327,10 @@ def mezclar(plan, ruta_wav):
     for i, (t0, t1) in enumerate(plan.escenas_t):
         i0, i1 = int(max(0, t0) * SR), min(n, int(t1 * SR))
         if i1 > i0:
-            amb[i0:i1] += ambiente(plan.sets[i].sonido, (i1 - i0) / SR, rng)[: i1 - i0] * _env(i1 - i0, 0.3, 0.3)
+            a = ambiente(plan.sets[i].sonido, (i1 - i0) / SR + 0.05, rng)[: i1 - i0]   # +0,05 s: el redondeo
+            if len(a) < i1 - i0:                                                          # no deja muestras sueltas
+                a = np.pad(a, (0, i1 - i0 - len(a)))
+            amb[i0:i1] += a * _env(i1 - i0, 0.3, 0.3)
     ef = np.zeros(n)
     for tt, nombre in plan.sfx:
         s = sfx(nombre, rng)

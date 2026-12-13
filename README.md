@@ -20,7 +20,7 @@ Todo se renderiza en 3D por software (OpenGL de Mesa, sin GPU) con un motor prop
 bloques **sin usar Roblox, sus avatares ni su logotipo**. Por eso los títulos y descripciones no mencionan Roblox.
 
 Imagen (v1.2, 13/12/2026): render nativo **1080×1920 a 60 fps** (sin reescalar), antialiasing MSAA 4×, texturas de
-512 px, sombras de 2048, bisel en las aristas, luz de relleno y de contorno, H.264 CRF 14 «slow» con color BT.709
+512 px, sombras de 2048, bisel en las aristas, luz de relleno y de contorno, H.264 CRF 12 «slow» con color BT.709
 etiquetado. Antes de entregar, el QUALITY AUDITOR compara el MP4 con fotogramas renderizados sin pérdida (SSIM, PSNR,
 nitidez, bloques) y comprueba que la cara del personaje en foco está dentro del encuadre. Detalle y comparación
 antes/después en [`docs/MEJORAS_VISUALES.md`](docs/MEJORAS_VISUALES.md).
