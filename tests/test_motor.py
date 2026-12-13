@@ -186,7 +186,8 @@ def test_corte_a_negro_y_rotulo(banco, rep, tmp_path):
     ass = tmp_path / "s.ass"
     subtitulos.generar(p, str(ass))
     txt = ass.read_text(encoding="utf-8")
-    assert "Rotulo" in txt and "NO MIRES DETRÁS DE TI" in txt
+    assert "Rotulo" in txt and "NO MIRES\\NDETRÁS DE TI" in txt
+    assert all(len(x) <= 13 for x in subtitulos.lineas_rotulo("No mires detrás de ti"))
     # en el giro, Leo mira hacia la calle (de espaldas a la sombra que aparece detrás)
     k = p.beats.index(f)
     sx, sz = p.pistas[k]["sombra"]["pos0"]

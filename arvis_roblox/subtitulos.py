@@ -17,7 +17,7 @@ ScaledBorderAndShadow: yes
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
 Style: Sub,{f},84,&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,1,0,1,7,3,2,90,110,560,1
 Style: Portada,{f},92,&H004DD8FF,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,1,0,1,8,4,8,70,70,250,1
-Style: Rotulo,{f},118,&H002A2AFF,&H00FFFFFF,&H00000000,&HB4000000,0,0,0,0,100,100,2,0,1,10,6,5,80,80,0,1
+Style: Rotulo,{f},112,&H002A2AFF,&H00FFFFFF,&H00000000,&HB4000000,0,0,0,0,100,100,2,0,1,10,6,2,70,70,420,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -55,6 +55,19 @@ def trozos(palabras, max_pal=3, max_car=17):
     return out
 
 
+def lineas_rotulo(texto, max_car=13):
+    """Parte el rótulo en líneas cortas (el estilo no hace saltos solo y a 112 px caben ~14 letras por línea)."""
+    lineas, act = [], ""
+    for w in _limpia(texto.upper()).split():
+        prueba = (act + " " + w).strip()
+        if len(prueba) > max_car and act:
+            lineas.append(act)
+            act = w
+        else:
+            act = prueba
+    return lineas + [act]
+
+
 def generar(plan, ruta, portada=None):
     lineas = [CAB]
     eventos = []
@@ -65,7 +78,7 @@ def generar(plan, ruta, portada=None):
             # mensaje en pantalla: sustituye a los subtítulos de ese beat (aparece con un pequeño temblor)
             ini = f["t0"] + f.get("negro", 0.0)
             temblor = "".join("\\t(%d,%d,\\frz%s)" % (i * 70, i * 70 + 70, ("1.2" if i % 2 == 0 else "-1.2")) for i in range(6))
-            eventos.append((ini, f["t1"], "Rotulo", "{\\fad(60,0)%s\\t(420,480,\\frz0)}%s" % (temblor, _limpia(b["rotulo"].upper()))))
+            eventos.append((ini, f["t1"], "Rotulo", "{\\fad(60,0)%s\\t(420,480,\\frz0)}%s" % (temblor, "\\N".join(lineas_rotulo(b["rotulo"])))))
             eventos.append((ini, f["t1"], "_cubre", None))
             continue
         base = f["t_voz"]

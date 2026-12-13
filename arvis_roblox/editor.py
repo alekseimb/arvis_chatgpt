@@ -158,6 +158,9 @@ def producir(h, salida, semilla=0, max_seg=None):
     # parpadeo: saltos de brillo medio entre fotogramas seguidos que no coinciden con un corte, un destello o un apagón
     cortes = ({int(round(p["t0"] * FPS)) for p in plan.planos} | {int(round(x * FPS)) for x in plan.flashes}
               | {int(round(tt * FPS)) for ev in plan.apagones.values() for tt, _ in ev})
+    for f in plan.beats:       # luces que parpadean a propósito
+        if f["beat"].get("luz") in ("parpadeo", "destello", "apagon", "enciende"):
+            efectos.update(range(int(f["t0"] * FPS), int(f["t1"] * FPS) + 1))
     saltos = [abs(b - a) for k, (a, b) in enumerate(zip(luz, luz[1:]), start=1)
               if not any(abs(k - c) <= 6 for c in cortes) and k not in efectos and k - 1 not in efectos]
     referencias = [{"n": k, "t": round(k / FPS, 2), "png": os.path.relpath(os.path.join(refs_dir, "r%02d.png" % (j + 1)), salida)}
