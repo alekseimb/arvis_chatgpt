@@ -1,7 +1,8 @@
 name: ARVIS ROBLOX · Shorts a demanda
 
 # Monta historias concretas (las ideas que Aleksei manda por el chat) en paralelo, una por máquina, y deja cada
-# vídeo con su portada y su informe de calidad como artefacto del flujo. No publica nada y no toca las entregas diarias.
+# vídeo con su portada y su informe de calidad en un borrador privado de Releases «demanda-RB-NNNN» (solo lo ve
+# quien tiene acceso de escritura). No publica nada en YouTube y no toca las entregas diarias.
 on:
   workflow_dispatch:
     inputs:
@@ -10,7 +11,7 @@ on:
         required: true
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   montar:
@@ -22,6 +23,7 @@ jobs:
         id: ${{ fromJSON(inputs.historias) }}
     env:
       ARVIS_ROBLOX_CACHE: ${{ github.workspace }}/.cache_arvis
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
 
@@ -52,14 +54,18 @@ jobs:
           echo "Código: $?"
           ls -la "out/${{ matrix.id }}"
 
-      - name: Guardar el vídeo
+      - name: Guardar el vídeo (borrador privado en Releases)
         if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: ${{ matrix.id }}
-          retention-days: 30
-          path: |
-            out/${{ matrix.id }}/${{ matrix.id }}.mp4
-            out/${{ matrix.id }}/portada.jpg
-            out/${{ matrix.id }}/calidad.json
-            out/${{ matrix.id }}/montaje.json
+        run: |
+          D="out/${{ matrix.id }}"
+          T="demanda-${{ matrix.id }}"
+          [ -f "$D/${{ matrix.id }}.mp4" ] || { echo "No hay vídeo"; exit 1; }
+          cp "$D/portada.jpg" "$D/${{ matrix.id }}_portada.jpg"
+          cp "$D/calidad.json" "$D/${{ matrix.id }}_calidad.json"
+          cp "$D/montaje.json" "$D/${{ matrix.id }}_montaje.json"
+          ARCH="$D/${{ matrix.id }}.mp4 $D/${{ matrix.id }}_portada.jpg $D/${{ matrix.id }}_calidad.json $D/${{ matrix.id }}_montaje.json"
+          if gh release view "$T" > /dev/null 2>&1; then
+            gh release upload "$T" $ARCH --clobber
+          else
+            gh release create "$T" --draft --title "A demanda ${{ matrix.id }}" --notes "Short a demanda (idea de Aleksei). No publicado." $ARCH
+          fi
