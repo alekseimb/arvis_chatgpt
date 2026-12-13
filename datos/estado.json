@@ -32,6 +32,12 @@
    "nota": 91.8,
    "a_demanda": true,
    "sha256": "1cc8eb5851ab2c24ed56b89d10345f056e03ec5dbdf2649b72358ecfbeee27b4"
+  },
+  "RB-0023": {
+   "fecha": "2026-12-13",
+   "nota": 90.4,
+   "a_demanda": true,
+   "sha256": "18aa883439b42a7871946b1752f9c8e811d779c3f31abb5ce7243fde59a4be61"
   }
  },
  "version": 1

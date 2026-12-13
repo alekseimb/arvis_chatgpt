@@ -30,6 +30,7 @@ PSNR_MIN = 36.0           # dB, en RGB (incluye la pérdida de color del 4:2:0)
 NITIDEZ_RATIO_MIN = 0.80  # nitidez del MP4 / nitidez de la referencia
 NITIDEZ_MIN = 15.0        # varianza del laplaciano (mediana de los fotogramas): por debajo, imagen borrosa
 BLOQUES_MAX = 1.20        # bordes en la rejilla de 8 px / bordes fuera de ella (1 = sin bloques visibles)
+LISO = 20.0               # por debajo de esta nitidez el fotograma es casi liso (fundido, negro): no se mide
 
 
 def _ff(args):
@@ -142,14 +143,16 @@ def imagen_tecnica(mp4, informe, carpeta):
             dec = np.asarray(Image.open(d).convert("RGB"))
             yr, yd = _luma(ref), _luma(dec)
             nr, nd = nitidez(yr), nitidez(yd)
+            liso = nr < LISO           # fotograma casi liso (negro, fundido): nitidez y bloques no significan nada
             filas.append({"t": r["t"], "ssim": round(ssim(yr, yd), 4), "psnr": psnr(ref, dec),
                           "nitidez_ref": round(nr, 1), "nitidez_mp4": round(nd, 1),
-                          "nitidez_ratio": round(nd / nr, 3) if nr >= 5 else 1.0,      # fotograma casi liso (negro): no cuenta
-                          "bloques": round(bloques(yd), 3), "brillo": round(float(yd.mean()), 1)})
+                          "nitidez_ratio": 1.0 if liso else round(nd / nr, 3),
+                          "bloques": 1.0 if liso else round(bloques(yd), 3), "brillo": round(float(yd.mean()), 1),
+                          "liso": liso})
     return {"fotogramas": filas,
             "ssim_min": min(f["ssim"] for f in filas), "psnr_min": min(f["psnr"] for f in filas),
             "nitidez_ratio_min": min(f["nitidez_ratio"] for f in filas),
-            "nitidez_mediana": round(float(np.median([f["nitidez_mp4"] for f in filas if f["nitidez_ref"] >= 5] or [0.0])), 1),
+            "nitidez_mediana": round(float(np.median([f["nitidez_mp4"] for f in filas if not f["liso"]] or [0.0])), 1),
             "bloques_max": max(f["bloques"] for f in filas)}
 
 

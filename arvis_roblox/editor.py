@@ -115,6 +115,13 @@ def producir(h, salida, semilla=0, max_seg=None):
     controles = sorted(set([int(0.6 * FPS)] + [int(k * FPS) for k in np.arange(3.0, total, 3.0)] +
                            [int((plan.giro + 0.6) * FPS)]))
     controles = [k for k in controles if k < n]
+    # los fotogramas de control no caen en un fundido ni en un corte a negro (medirían una imagen lisa)
+    def _limpio(k):
+        for d in range(0, int(1.2 * FPS), max(1, FPS // 10)):
+            if k + d < n and director.post_en(plan, (k + d) / FPS)["fade"] < 0.01:
+                return k + d
+        return k
+    controles = sorted(set(_limpio(k) for k in controles))
     refs_dir = os.path.join(salida, "referencia")
     os.makedirs(refs_dir, exist_ok=True)
     for f in os.listdir(refs_dir):
