@@ -68,6 +68,9 @@ def _pelo(estilo, col, M, c, e=1.0):
     return [pieza(c + M @ (np.array(p) * e), tuple(np.array(s) * e), col, "pelo", rot=M, uv=2.0) for p, s in trozos]
 
 
+RADIO_CABEZA = 0.16     # cabeza de 0,64 m con aristas de 16 cm: casi un cilindro, como en los juegos de bloques
+
+
 def piezas(pj, estado):
     """estado: pos (x, z), yaw (rad), pose (de animacion.pose), expresion, linterna (bool), escala opcional."""
     p = estado["pose"]
@@ -113,12 +116,11 @@ def piezas(pj, estado):
     Rh = R @ rot_ypr(p["cab_yaw"], -p["cab_pitch"])
     cuello = mundo((0, CUELLO_Y, 0))
     cabeza = cuello + Rh @ np.array([0, CABEZA / 2 + 0.01, 0]) * e
-    out.append(pieza(cabeza, (CABEZA * e,) * 3, pj["piel"], "plastico", rot=Rh, uv=2.0))
     expr = estado.get("expresion", "neutral")
     capa = "cara:%s:%s" % (pj["cara"], expr)
     emis = 0.95 if pj["cara"] == "brillo" else 0.0
-    out.append(pieza(cabeza + Rh @ np.array([0, -0.02, CABEZA / 2 + 0.006]) * e, (0.58 * e, 0.58 * e, 0.012),
-                     (255, 255, 255), capa, rot=Rh, emision=emis, uv=1.0))
+    # cabeza redondeada con la cara pintada encima (estilo de animación de juego de bloques)
+    out.append(pieza(cabeza, (CABEZA * e,) * 3, pj["piel"], capa, rot=Rh, emision=emis, uv=4.0, redondeo=RADIO_CABEZA * e))
     pelo = pj.get("pelo", {})
     out += _pelo(pelo.get("estilo", "calvo"), pelo.get("color", (0, 0, 0)), Rh, cabeza, e)
     acc = pj.get("color_accesorio", (40, 40, 40))
@@ -148,6 +150,10 @@ def piezas(pj, estado):
             out.append(pieza(mundo((0, 1.28, -0.33)), sz((0.6, 0.62, 0.24)), acc, "tela", rot=R, uv=2.0))
         elif a == "bufanda":
             out.append(pieza(mundo((0, 1.66, 0)), sz((0.86, 0.14, 0.5)), acc, "tela", rot=R, uv=2.0))
+    # aristas redondeadas en todo el cuerpo (plástico de juguete, como en las animaciones de juegos de bloques)
+    for f in out:
+        if 1.5 < f[20] < 2.5 and f[21] == 0:
+            f[21] = min(0.06, 0.2 * float(min(f[12:15])))
     return out
 
 

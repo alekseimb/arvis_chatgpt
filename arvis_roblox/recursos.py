@@ -1,7 +1,8 @@
 """Recursos libres descargados de GitHub (accesible desde GitHub Actions y desde el Mac), con sha256.
 
 - Kokoro-82M v1.0 (pesos Apache-2.0) en formato ONNX de kokoro-onnx (MIT): ~354 MB.
-- Tipografía Lilita One (SIL Open Font License 1.1) de google/fonts para subtítulos y portadas.
+- Tipografía Lilita One (SIL Open Font License 1.1) de google/fonts para portadas, rótulos y mensajes.
+- Tipografía Poppins Black (SIL Open Font License 1.1) de google/fonts para los subtítulos palabra a palabra.
 """
 import hashlib
 import os
@@ -16,6 +17,9 @@ KOKORO = {
 }
 FUENTE_URL = "https://raw.githubusercontent.com/google/fonts/main/ofl/lilitaone/LilitaOne-Regular.ttf"
 FUENTE_NOMBRE = "Lilita One"
+FUENTE_SUBS_URL = "https://raw.githubusercontent.com/google/fonts/main/ofl/poppins/Poppins-Black.ttf"
+FUENTE_SUBS_SHA = "d82aaaf98a9283f9a8edd24e51173337d8eaf09e25cd3d98831f8ec8461748a1"
+FUENTE_SUBS_NOMBRE = "Poppins Black"
 
 
 def _bajar(url, dest, intentos=3):
@@ -58,6 +62,10 @@ def modelo_kokoro():
 def carpeta_fuentes():
     d = os.path.join(CACHE, "fonts")
     _bajar(FUENTE_URL, os.path.join(d, "LilitaOne-Regular.ttf"))
+    ruta = _bajar(FUENTE_SUBS_URL, os.path.join(d, "Poppins-Black.ttf"))
+    if _sha256(ruta) != FUENTE_SUBS_SHA:
+        os.remove(ruta)
+        raise RuntimeError("Descarga de Poppins-Black.ttf incompleta o distinta (sha256)")
     return d
 
 

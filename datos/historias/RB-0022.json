@@ -13,7 +13,7 @@
  "escenas": [
   {
    "escenario": "calle",
-   "variante": "tarde",
+   "variante": "dia",
    "posiciones": {
     "leo": "entrada",
     "npc_portal": "portal",

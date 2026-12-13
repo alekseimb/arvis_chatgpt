@@ -4,7 +4,7 @@ Zona segura de Shorts: nada debajo de y≈1450 ni pegado al borde derecho (boton
 import re
 
 from .config import H, NARRADOR, W
-from .recursos import FUENTE_NOMBRE
+from .recursos import FUENTE_NOMBRE, FUENTE_SUBS_NOMBRE
 
 CAB = """[Script Info]
 ScriptType: v4.00+
@@ -15,14 +15,14 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Sub,{f},84,&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,1,0,1,7,3,2,90,110,560,1
+Style: Sub,{fs},160,&H00FFFFFF,&H00FFFFFF,&H00000000,&H90000000,0,0,0,0,100,100,0,0,1,12,6,2,50,50,640,1
 Style: Portada,{f},92,&H004DD8FF,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,1,0,1,8,4,8,70,70,250,1
 Style: Mensaje,{f},50,&H00FFFFFF,&H00FFFFFF,&H50140F0C,&H00000000,0,0,0,0,100,100,1,0,3,22,0,8,110,110,190,1
 Style: Rotulo,{f},112,&H002A2AFF,&H00FFFFFF,&H00000000,&HB4000000,0,0,0,0,100,100,2,0,1,10,6,2,70,70,420,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
-""".replace("{f}", FUENTE_NOMBRE) % (W, H)
+""".replace("{fs}", FUENTE_SUBS_NOMBRE).replace("{f}", FUENTE_NOMBRE) % (W, H)
 
 AMARILLO = "&H004DD8FF&"
 
@@ -51,6 +51,25 @@ def trozos(palabras, max_pal=3, max_car=17):
         if len(act) >= max_pal or largo >= max_car or re.search(r"[,.;:?!…]$", w["w"]):
             out.append(act)
             act = []
+    if act:
+        out.append(act)
+    return out
+
+
+CORTAS = {"a", "y", "o", "e", "u", "de", "la", "el", "en", "no", "se", "lo", "un", "mi", "tu", "me", "te", "le", "al",
+          "es", "ya", "si", "su", "con", "las", "los", "del", "una", "por", "que", "qué", "ni", "les", "sus"}
+
+
+def palabra_a_palabra(palabras):
+    """Una palabra por subtítulo; las palabras cortas (artículos, preposiciones…) van con la siguiente."""
+    out, act = [], []
+    for w in palabras:
+        act.append(w)
+        limpia = re.sub(r"[^\wáéíóúñü]", "", w["w"].lower())
+        if limpia in CORTAS and len(act) < 3 and not re.search(r"[,.;:?!…]$", w["w"]):
+            continue
+        out.append(act)
+        act = []
     if act:
         out.append(act)
     return out
@@ -95,23 +114,18 @@ def generar(plan, ruta, portada=None):
         nombre = ""
         if b["voz"] != NARRADOR:
             pj = plan.reparto[b["voz"]]
-            nombre = "{\\fs50\\c%s\\bord5}%s\\N{\\r}" % (_ass_color(pj["color_texto"]), pj["nombre"].upper())
-        tr = trozos(palabras)
+            nombre = "{\\fs56\\c%s\\bord7}%s\\N{\\r}" % (_ass_color(pj["color_texto"]), pj["nombre"].upper())
+        tr = palabra_a_palabra(palabras)
         for ti, tz in enumerate(tr):
-            fin_trozo = base + tz[-1]["t1"]
+            t0 = base + tz[0]["t0"]
             if ti + 1 < len(tr):
-                sig = base + tr[ti + 1][0]["t0"]
-                if sig - fin_trozo < 0.35:
-                    fin_trozo = sig
+                t1 = base + tr[ti + 1][0]["t0"]
             else:
-                fin_trozo = min(fin_trozo + 0.25, f["t1"])
-            for wi, w in enumerate(tz):
-                t0 = base + w["t0"]
-                t1 = base + tz[wi + 1]["t0"] if wi + 1 < len(tz) else fin_trozo
-                txt = " ".join(("{\\c%s}%s{\\c&H00FFFFFF&}" % (AMARILLO, _limpia(x["w"])) if j == wi else _limpia(x["w"]))
-                               for j, x in enumerate(tz))
-                eventos.append((t0, t1, "Sub", "{\\fad(40,0)}" * (wi == 0) + nombre + txt))
-                eventos.append((t0, t1, "_cubre", None))
+                t1 = min(base + tz[-1]["t1"] + 0.3, f["t1"])
+            txt = " ".join(_limpia(x["w"]) for x in tz)
+            # aparece con un pequeño «salto» (como en las animaciones de juegos), en blanco con borde negro
+            eventos.append((t0, t1, "Sub", "{\\fscx112\\fscy112\\t(0,90,\\fscx100\\fscy100)}" + nombre + txt))
+            eventos.append((t0, t1, "_cubre", None))
     if portada:
         eventos.append((0.15, min(2.8, plan.beats[0]["t1"] + 0.4), "Portada", "{\\fad(120,200)}" + _limpia(portada.upper())))
     for t0, t1, estilo, txt in sorted(eventos, key=lambda e: e[0]):

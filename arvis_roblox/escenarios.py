@@ -26,9 +26,11 @@ class Escenario:
         self.sonido = "interior"
         self.parpadean = []                        # índices de luces que pueden parpadear
         self.sin_sombra = []                       # piezas que no proyectan sombra (techos)
+        self.exterior = False                      # con cielo (cúpula con degradado, nubes, sol o estrellas)
 
-    def caja(self, pos, tam, color, mat="liso", yaw=0.0, emision=0.0):
-        self.filas.append(pieza(pos, tam, color, mat, rot=rot_ypr(yaw) if yaw else None, emision=emision))
+    def caja(self, pos, tam, color, mat="liso", yaw=0.0, emision=0.0, roll=0.0, redondeo=0.0):
+        rot = rot_ypr(yaw, 0.0, roll) if (yaw or roll) else None
+        self.filas.append(pieza(pos, tam, color, mat, rot=rot, emision=emision, redondeo=redondeo))
 
     def luz(self, pos, color, radio, parpadea=False):
         if parpadea:
@@ -40,7 +42,10 @@ class Escenario:
 
     def piezas(self):
         """(piezas que proyectan sombra, piezas que no): el render dibuja la sombra solo con las primeras."""
-        return apilar(self.filas), apilar(self.sin_sombra)
+        extra = list(self.sin_sombra)
+        if self.exterior:   # cúpula del cielo: caja de 220 m vista desde dentro (tamaño negativo = caras hacia dentro)
+            extra.append(pieza((0, 0, 0), (-220.0, 220.0, 220.0), (1, 1, 1), "liso", uv=5.0))
+        return apilar(self.filas), apilar(extra)
 
 
 def _tono(rng, base, var=18):
@@ -68,6 +73,18 @@ def _ambiente(e, variante, interior=True):
                          suelo=(0.04, 0.04, 0.06), niebla_col=(0.035, 0.045, 0.09), niebla=0.04)
         e.amb.update(relleno=(0.12, 0.13, 0.17), contorno=(0.20, 0.30, 0.55))
         e.post = dict(gain=(0.95, 1.0, 1.1), sat=1.05, vig=0.45, exp=1.2 if interior else 1.4, contrast=1.08)
+    if not interior:
+        e.exterior = True
+        if variante == "dia":
+            e.amb.update(cielo_alto=(0.02, 0.12, 0.62), cielo_horizonte=(0.32, 0.56, 0.95), nubes=1.0, estrellas=0.0,
+                         niebla_col=(0.45, 0.62, 0.9), niebla=0.0035)
+            e.post.update(sat=1.22, exp=1.08, contrast=1.06)
+        elif variante == "tarde":
+            e.amb.update(cielo_alto=(0.16, 0.24, 0.62), cielo_horizonte=(1.0, 0.62, 0.42), nubes=0.75, estrellas=0.0,
+                         niebla_col=(0.9, 0.6, 0.48), niebla=0.006)
+        else:
+            e.amb.update(cielo_alto=(0.012, 0.018, 0.06), cielo_horizonte=(0.06, 0.08, 0.2), nubes=0.35,
+                         estrellas=1.0)
     if variante == "apagon":
         e.amb["sol_col"] = (0.14, 0.16, 0.28)
         e.amb["relleno"] = (0.11, 0.12, 0.17)
@@ -337,24 +354,82 @@ def _salon(e, rng, v):
     e.planos = [((2.8, 2.3, -2.6), (-0.8, 0.9, 1.2)), ((-2.9, 2.4, 2.9), (0.8, 1.0, -1.5))]
 
 
+FACHADAS = [(236, 160, 120), (246, 214, 140), (150, 200, 220), (240, 150, 160), (170, 210, 150), (250, 240, 225),
+            (200, 170, 230), (245, 190, 110)]
+BANDERINES = [(235, 64, 52), (250, 196, 40), (70, 170, 90), (60, 140, 230), (240, 130, 190), (255, 255, 255)]
+
+
+def _edificio(e, rng, sx, z, noche):
+    """Casa de pueblo de colores: fachada enlucida, entramado de madera en el piso alto, ventanas con marco blanco y
+    contraventanas, jardineras con flores, tejado a dos aguas de teja y algún toldo."""
+    ancho, fondo = 6.4, 6.0
+    pisos = rng.choice([2, 2, 3])
+    alto = 1.4 + 2.0 * pisos
+    col = FACHADAS[rng.randrange(len(FACHADAS))]
+    x = sx * 9.0
+    cara = sx * 5.97                     # plano de la fachada que da a la calle
+    e.caja((x, alto / 2, z), (fondo, alto, ancho), col, "estuco")
+    e.caja((sx * 6.0, 0.35, z), (0.1, 0.7, ancho), _tono(rng, (150, 130, 115), 15), "ladrillo")   # zócalo
+    madera = (95, 62, 40)
+    for k in range(pisos):
+        yy = 1.6 + 2.0 * k
+        if k == pisos - 1 and pisos >= 2:    # entramado en el piso alto
+            for zz in (z - ancho / 2 + 0.1, z, z + ancho / 2 - 0.1):
+                e.caja((cara - sx * 0.02, yy + 0.2, zz), (0.08, 2.0, 0.14), madera, "madera")
+            e.caja((cara - sx * 0.02, yy - 0.75, z), (0.08, 0.14, ancho), madera, "madera")
+        for j in range(3):
+            zz = z - 2.0 + j * 2.0
+            lit = noche and rng.random() < 0.45
+            e.caja((cara + sx * 0.0, yy, zz), (0.06, 1.0, 0.9), (255, 210, 140) if lit else (60, 90, 130), "ventana",
+                   emision=0.9 if lit else 0.12)
+            e.caja((cara + sx * 0.02, yy, zz), (0.03, 1.16, 1.06), (245, 245, 240), "liso")         # marco
+            if rng.random() < 0.6:
+                cv = _tono(rng, (60, 120, 80) if rng.random() < 0.5 else (60, 90, 150), 20)
+                for lado in (-1, 1):
+                    e.caja((cara - sx * 0.03, yy, zz + lado * 0.72), (0.05, 1.0, 0.42), cv, "madera")
+            if k >= 1 or rng.random() < 0.4:      # jardinera con flores
+                e.caja((cara - sx * 0.12, yy - 0.62, zz), (0.24, 0.2, 1.0), (120, 80, 50), "madera")
+                for f in range(4):
+                    fc = BANDERINES[rng.randrange(5)]
+                    e.caja((cara - sx * 0.12, yy - 0.46, zz - 0.36 + f * 0.24), (0.14, 0.14, 0.14), fc, "liso")
+    # tejado a dos aguas (cumbrera a lo largo de la calle)
+    teja = _tono(rng, (170, 70, 50), 20)
+    for lado in (-1, 1):
+        e.caja((x + lado * fondo / 4, alto + 0.85, z), (fondo / 2 + 0.6, 0.18, ancho + 0.5), teja, "teja", roll=-lado * 0.52)
+    e.caja((x + sx * 1.2, alto + 1.4, z + 1.6), (0.6, 1.4, 0.6), (150, 110, 95), "ladrillo")       # chimenea
+    if rng.random() < 0.5:   # toldo de tienda en la planta baja
+        tc = BANDERINES[rng.randrange(4)]
+        e.caja((cara - sx * 0.55, 2.45, z), (1.1, 0.08, 3.2), tc, "tela", roll=sx * 0.35)
+
+
+def _banderines(e, rng, z, y=5.0):
+    """Cuerda de banderines de colores de un lado a otro de la calle (rombos: medio rombo asoma por debajo)."""
+    e.caja((0, y, z), (11.8, 0.03, 0.03), (240, 240, 240), "liso")
+    n = 15
+    for k in range(n):
+        x = -5.6 + k * (11.2 / (n - 1))
+        caida = 0.35 * (1 - (x / 5.8) ** 2)              # la cuerda cuelga un poco en el centro
+        c = BANDERINES[(k + int(z)) % len(BANDERINES)]
+        e.caja((x, y - caida - 0.05, z), (0.36, 0.36, 0.02), c, "tela", roll=math.pi / 4)
+
+
 def _calle(e, rng, v):
     noche = _ambiente(e, v, interior=False)
-    e.caja((0, -0.1, 0), (40, 0.2, 40), (70, 72, 76), "asfalto")
+    e.caja((0, -0.16, 0), (200, 0.2, 200), (92, 140, 70) if not noche else (34, 50, 40), "cesped")   # campo hasta los montes
+    e.caja((0, -0.1, 0), (40, 0.2, 76), (160, 150, 138), "adoquin")
     for sx in (-1, 1):
-        e.caja((sx * 4.0, 0.08, 0), (2.4, 0.16, 40), (170, 170, 165), "hormigon")
-    for z in np.arange(-15, 16, 3.0):
-        e.caja((0, 0.005, z), (0.15, 0.02, 1.4), (240, 230, 170), "liso")
+        e.caja((sx * 4.0, 0.08, 0), (2.4, 0.16, 76), (190, 185, 175), "hormigon")
+        e.caja((sx * 2.82, 0.09, 0), (0.12, 0.18, 76), (120, 118, 112), "hormigon")             # bordillo
     for sx in (-1, 1):
-        for z in np.arange(-14, 15, 7.0):
-            col = _tono(rng, (190, 170, 150), 45)
-            alto = rng.uniform(4.5, 7.5)
-            e.caja((sx * 9.0, alto / 2, z), (6.0, alto, 6.4), col, "ladrillo")
-            for k in range(3):
-                for yy in (1.6, 3.6):
-                    if yy < alto - 0.8:
-                        lit = noche and rng.random() < 0.45
-                        e.caja((sx * 5.97, yy, z - 2.0 + k * 2.0), (0.06, 1.0, 0.9), (255, 210, 140) if lit else (60, 80, 110),
-                               "ventana", emision=0.9 if lit else 0.15)
+        for z in np.arange(-35, 36, 7.0):
+            _edificio(e, rng, sx, z, noche)
+    for z in (-9.0, -3.0, 3.5, 9.5):
+        _banderines(e, rng, z, y=5.2 if z != 3.5 else 5.0)
+    # montañas lejanas al fondo de la calle (cajas muy redondeadas que la bruma suaviza)
+    for zz, xx, an, al, col in ((-72, -8, 50, 22, (80, 150, 60)), (-86, 18, 60, 48, (150, 130, 108)),
+                                (72, 10, 54, 24, (80, 150, 60)), (88, -16, 64, 52, (150, 130, 108))):
+        e.filas.append(pieza((xx, al / 2 - 6, zz), (an, al, 18), col if not noche else (34, 40, 58),
+                             "cesped" if col[1] > 135 else "hormigon", redondeo=min(an, al) * 0.45))
     for z in (-10.0, -2.0, 6.0):
         e.caja((3.2, 2.0, z), (0.12, 4.0, 0.12), (60, 60, 66), "metal")
         e.caja((2.8, 4.0, z), (0.9, 0.12, 0.3), (60, 60, 66), "metal")

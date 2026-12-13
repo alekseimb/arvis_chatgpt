@@ -17,20 +17,29 @@ import numpy as np
 from . import texturas
 from .config import MSAA, RH, RW
 
-INST = 21   # floats por pieza: rot 9 · pos 3 · tam 3 · color 3 · capa 1 · emisión 1 · modo uv 1
+INST = 22   # floats por pieza: rot 9 · pos 3 · tam 3 · color 3 · capa 1 · emisión 1 · modo uv 1 · redondeo 1
+CARA_FRACCION = 0.78   # parte de la cabeza que ocupa la cara pintada (rasgos más pequeños = más estilo «juego»)
 
 _VS = """
 #version 330
 uniform mat4 u_vp;
 uniform float u_tile[64];
 in vec3 in_pos; in vec3 in_nrm;
-in mat3 i_rot; in vec3 i_pos; in vec3 i_size; in vec3 i_col; in float i_layer; in float i_emis; in float i_uvm;
+in mat3 i_rot; in vec3 i_pos; in vec3 i_size; in vec3 i_col; in float i_layer; in float i_emis; in float i_uvm; in float i_rad;
 out vec3 v_wpos; out vec3 v_n; out vec2 v_uv; out vec3 v_col; out vec3 v_lp; out vec3 v_ln;
-flat out float v_layer; flat out float v_emis; flat out float v_uvm; flat out vec3 v_half;
+flat out float v_layer; flat out float v_emis; flat out float v_uvm; flat out vec3 v_half; flat out float v_rad;
 void main(){
   vec3 lp = in_pos * i_size;
+  vec3 nl = in_nrm;
+  if (i_rad > 0.0) {            // caja con aristas redondeadas (plástico de juguete)
+    vec3 inner = max(i_size * 0.5 - vec3(i_rad), vec3(0.0));
+    vec3 c = clamp(lp, -inner, inner);
+    vec3 d = lp - c;
+    float L = length(d);
+    if (L > 1e-5) { nl = d / L; lp = c + nl * i_rad; }
+  }
   vec3 wp = i_rot * lp + i_pos;
-  v_wpos = wp; v_n = i_rot * in_nrm; v_lp = lp; v_ln = in_nrm; v_half = i_size * 0.5;
+  v_wpos = wp; v_n = i_rot * nl; v_lp = lp; v_ln = nl; v_half = i_size * 0.5; v_rad = i_rad;
   vec3 an = abs(in_nrm);
   vec2 uv;
   if (i_uvm > 0.5 && i_uvm < 1.5) uv = vec2(in_pos.x + 0.5, 0.5 - in_pos.y);
@@ -44,20 +53,52 @@ void main(){
 }
 """
 
-# modos de pieza (i_uvm): 0 escenario · 1 cara (calcomanía con transparencia) · 2 personaje
+# modos de pieza (i_uvm): 0 escenario · 1 calcomanía con transparencia · 2 personaje · 4 cabeza con la cara pintada
+# (proyección frontal sobre la cabeza redondeada) · 5 cielo (cúpula sin luz ni niebla)
 _FS = """
 #version 330
 uniform sampler2DArray u_tex;
 uniform sampler2D u_shadow;
 uniform mat4 u_lvp;
 uniform vec3 u_cam, u_sun_dir, u_sun_col, u_sky, u_ground, u_fog_col, u_fill, u_rim;
-uniform float u_fog_den;
+uniform vec3 u_cielo_alto, u_cielo_hor;
+uniform float u_fog_den, u_nubes, u_estrellas, u_cara;
 uniform int u_nl;
 uniform vec4 u_lpos[8];
 uniform vec3 u_lcol[8];
 in vec3 v_wpos; in vec3 v_n; in vec2 v_uv; in vec3 v_col; in vec3 v_lp; in vec3 v_ln;
-flat in float v_layer; flat in float v_emis; flat in float v_uvm; flat in vec3 v_half;
+flat in float v_layer; flat in float v_emis; flat in float v_uvm; flat in vec3 v_half; flat in float v_rad;
 out vec4 f_col;
+float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float ruido(vec2 p){
+  vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+}
+float fbm(vec2 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 5; i++){ s += a * ruido(p); p *= 2.03; a *= 0.5; } return s; }
+vec3 cielo(vec3 d){
+  float h = clamp(d.y, 0.0, 1.0);
+  vec3 col = mix(u_cielo_hor, u_cielo_alto, pow(h, 0.5));
+  if (d.y < 0.0) col = mix(u_cielo_hor, u_fog_col, clamp(-d.y * 4.0, 0.0, 1.0));
+  float sd = max(dot(d, -u_sun_dir), 0.0);
+  col += u_sun_col * (pow(sd, 900.0) * 6.0 + pow(sd, 16.0) * 0.12) * (1.0 - u_estrellas);
+  if (d.y > 0.0 && u_nubes > 0.0) {
+    vec2 q = d.xz / (d.y + 0.08) * 1.6;
+    float n = fbm(q + vec2(3.1, 7.7));
+    float cub = smoothstep(0.46, 0.62, n) * smoothstep(0.0, 0.12, d.y);
+    float lado = clamp(dot(normalize(vec3(d.x, 0.0, d.z) + 1e-4), -u_sun_dir) * 0.5 + 0.5, 0.0, 1.0);
+    vec3 nube = mix(u_cielo_hor * 0.95 + vec3(0.12), vec3(1.35), smoothstep(0.5, 0.75, n) * (0.6 + 0.4 * lado));
+    nube = mix(nube, u_cielo_hor * 0.9 + vec3(0.05), u_estrellas);
+    col = mix(col, nube, cub * u_nubes);
+  }
+  if (u_estrellas > 0.0 && d.y > 0.05) {
+    vec2 g = d.xz / (d.y + 0.3) * 260.0;
+    vec2 cel = floor(g);
+    float e = step(0.992, hash(cel)) * smoothstep(0.05, 0.3, d.y);
+    e *= smoothstep(0.22, 0.05, length(fract(g) - 0.5)) * (0.6 + 0.4 * hash(cel + 7.0));
+    col += vec3(e) * 1.6 * u_estrellas;
+  }
+  return col;
+}
 float sombra(vec3 wp, vec3 n){
   vec4 lp = u_lvp * vec4(wp + n * 0.025, 1.0);
   vec3 p = lp.xyz / lp.w * 0.5 + 0.5;
@@ -69,13 +110,34 @@ float sombra(vec3 wp, vec3 n){
   return s / 9.0;
 }
 void main(){
-  vec4 tx = texture(u_tex, vec3(v_uv, v_layer));
+  if (v_uvm > 4.5) { f_col = vec4(cielo(normalize(v_wpos - u_cam)), 1.0); return; }
   bool cara = v_uvm > 0.5 && v_uvm < 1.5;
-  bool pj = v_uvm > 1.5;
-  if (cara && tx.a < 0.5) discard;
-  vec3 alb = pow(cara ? tx.rgb : v_col * tx.rgb, vec3(2.2));
-  // bisel: las aristas de cada bloque se oscurecen un poco y la silueta queda definida (sin geometría extra)
-  if (!cara && v_emis < 0.5) {
+  bool cabeza = v_uvm > 3.5 && v_uvm < 4.5;
+  bool pj = v_uvm > 1.5 && v_uvm < 4.5;
+  vec3 alb;
+  float emis = v_emis;
+  if (cabeza) {
+    // la cara se pinta sobre la cabeza con una proyección frontal: sigue la curva de la cabeza redondeada
+    alb = pow(v_col, vec3(2.2));
+    float fa = 0.0;
+    vec3 fc = vec3(0.0);
+    if (v_ln.z > 0.15) {
+      vec2 uvf = vec2(v_lp.x / (v_half.x * 2.0 * u_cara) + 0.5, 0.5 - (v_lp.y + v_half.y * 0.06) / (v_half.y * 2.0 * u_cara));
+      if (uvf.x > 0.0 && uvf.x < 1.0 && uvf.y > 0.0 && uvf.y < 1.0) {
+        vec4 t = texture(u_tex, vec3(uvf, v_layer));
+        fa = t.a * smoothstep(0.15, 0.45, v_ln.z);
+        fc = pow(t.rgb, vec3(2.2));
+      }
+    }
+    alb = mix(alb, fc, fa);
+    emis = v_emis * fa;
+  } else {
+    vec4 tx = texture(u_tex, vec3(v_uv, v_layer));
+    if (cara && tx.a < 0.5) discard;
+    alb = pow(cara ? tx.rgb : v_col * tx.rgb, vec3(2.2));
+  }
+  // bisel: las aristas de cada bloque recto se oscurecen un poco (las piezas redondeadas ya tienen su sombreado)
+  if (!cara && !cabeza && v_rad <= 0.0 && v_emis < 0.5) {
     vec3 an = abs(v_ln);
     vec2 q = an.x > 0.5 ? v_lp.zy : (an.y > 0.5 ? v_lp.xz : v_lp.xy);
     vec2 h = an.x > 0.5 ? v_half.zy : (an.y > 0.5 ? v_half.xz : v_half.xy);
@@ -87,7 +149,7 @@ void main(){
   }
   vec3 n = normalize(v_n);
   vec3 V = normalize(u_cam - v_wpos);
-  float ks = cara ? 0.06 : (pj ? 0.30 : 0.12);
+  float ks = cara ? 0.06 : (cabeza ? 0.22 : (pj ? 0.30 : 0.12));
   float sh = sombra(v_wpos, n);
   vec3 L = -u_sun_dir;
   vec3 lit = mix(u_ground, u_sky, n.y * 0.5 + 0.5);
@@ -105,7 +167,7 @@ void main(){
   // luz de relleno desde la cámara (como en un plató): las caras se leen aunque sea de noche
   float dc = length(u_cam - v_wpos);
   lit += u_fill * (max(dot(n, V), 0.0) * 0.75 + 0.25) * clamp(1.0 - dc / 8.0, 0.0, 1.0);
-  vec3 c = alb * lit * (1.0 - v_emis) + alb * v_emis * 1.6 + spec;
+  vec3 c = alb * lit * (1.0 - emis) + alb * emis * 1.6 + spec;
   // luz de contorno en los personajes: los separa del fondo
   if (pj || cara) c += u_rim * pow(1.0 - max(dot(n, V), 0.0), 4.0) * 0.35;
   float f = 1.0 - exp(-u_fog_den * dc);
@@ -165,19 +227,23 @@ void main(){
 """
 
 
-def _cubo():
+def _cubo(div=1):
+    """Cubo unidad. Con div > 1 cada cara se subdivide (más fino cerca de las aristas) para poder redondearlas."""
     caras = [((1, 0, 0), (0, 1, 0), (0, 0, 1)), ((-1, 0, 0), (0, 1, 0), (0, 0, -1)),
              ((0, 1, 0), (0, 0, 1), (1, 0, 0)), ((0, -1, 0), (0, 0, -1), (1, 0, 0)),
              ((0, 0, 1), (0, 1, 0), (-1, 0, 0)), ((0, 0, -1), (0, 1, 0), (1, 0, 0))]
+    t = [-0.5 * math.cos(math.pi * k / div) for k in range(div + 1)]
     v = []
     for n, u, w in caras:
         n, u, w = map(np.array, (n, u, w))
         c = n * 0.5
-        p = [c - u * 0.5 - w * 0.5, c - u * 0.5 + w * 0.5, c + u * 0.5 + w * 0.5, c + u * 0.5 - w * 0.5]
-        if np.dot(np.cross(p[1] - p[0], p[2] - p[0]), n) < 0:
-            p = p[::-1]
-        for i in (0, 1, 2, 0, 2, 3):
-            v.extend(list(p[i]) + list(n))
+        for i in range(div):
+            for j in range(div):
+                p = [c + u * t[i] + w * t[j], c + u * t[i] + w * t[j + 1], c + u * t[i + 1] + w * t[j + 1], c + u * t[i + 1] + w * t[j]]
+                if np.dot(np.cross(p[1] - p[0], p[2] - p[0]), n) < 0:
+                    p = p[::-1]
+                for k in (0, 1, 2, 0, 2, 3):
+                    v.extend(list(p[k]) + list(n))
     return np.array(v, dtype="f4")
 
 
@@ -199,7 +265,7 @@ def mira(eye, target, up=(0, 1, 0), roll=0.0):
     return m
 
 
-def perspectiva(fov_y_grados, aspecto, cerca=0.05, lejos=120.0):
+def perspectiva(fov_y_grados, aspecto, cerca=0.05, lejos=220.0):
     f = 1.0 / math.tan(math.radians(fov_y_grados) / 2)
     m = np.zeros((4, 4))
     m[0, 0], m[1, 1] = f / aspecto, f
@@ -239,12 +305,17 @@ class Renderizador:
         t[:len(tiles)] = tiles
         self.prog["u_tile"].write(t.tobytes())
         self.vbo = ctx.buffer(_cubo().tobytes())
+        self.vbo_r = ctx.buffer(_cubo(8).tobytes())             # para las piezas redondeadas
         self.ibo = ctx.buffer(reserve=INST * 4 * 4096, dynamic=True)
-        fmt_i = "9f 3f 3f 3f 1f 1f 1f/i"
-        self.vao = ctx.vertex_array(self.prog, [(self.vbo, "3f 3f", "in_pos", "in_nrm"),
-                                                (self.ibo, fmt_i, "i_rot", "i_pos", "i_size", "i_col", "i_layer", "i_emis", "i_uvm")])
+        self.ibo_r = ctx.buffer(reserve=INST * 4 * 512, dynamic=True)
+        fmt_i = "9f 3f 3f 3f 1f 1f 1f 1f/i"
+        nombres = ("i_rot", "i_pos", "i_size", "i_col", "i_layer", "i_emis", "i_uvm", "i_rad")
+        self.vao = ctx.vertex_array(self.prog, [(self.vbo, "3f 3f", "in_pos", "in_nrm"), (self.ibo, fmt_i) + nombres])
+        self.vao_r = ctx.vertex_array(self.prog, [(self.vbo_r, "3f 3f", "in_pos", "in_nrm"), (self.ibo_r, fmt_i) + nombres])
         self.vao_s = ctx.vertex_array(self.prog_s, [(self.vbo, "3f 12x", "in_pos"),
-                                                    (self.ibo, "9f 3f 3f 24x/i", "i_rot", "i_pos", "i_size")])
+                                                    (self.ibo, "9f 3f 3f 28x/i", "i_rot", "i_pos", "i_size")])
+        self.vao_sr = ctx.vertex_array(self.prog_s, [(self.vbo, "3f 12x", "in_pos"),
+                                                     (self.ibo_r, "9f 3f 3f 28x/i", "i_rot", "i_pos", "i_size")])
         quad = ctx.buffer(np.array([-1, -1, 1, -1, -1, 1, 1, 1], "f4").tobytes())
         self.vao_p = ctx.vertex_array(self.prog_p, [(quad, "2f", "in_xy")])
         self.sombra_tex = ctx.depth_texture((sombra, sombra))
@@ -263,10 +334,19 @@ class Renderizador:
         Devuelve los bytes RGB del fotograma (de abajo arriba: FFmpeg lo voltea con vflip)."""
         import moderngl
         ctx = self.ctx
-        n = len(inst)
-        if n * INST * 4 > self.ibo.size:
-            self.ibo.orphan(n * INST * 4 * 2)
-        self.ibo.write(np.ascontiguousarray(inst, "f4").tobytes())
+        inst = np.asarray(inst, "f4")
+        ns = len(inst) if n_sombra is None else n_sombra
+        proy = np.arange(len(inst)) < ns
+        red = inst[:, 21] > 0
+        rectas = np.concatenate([inst[proy & ~red], inst[~proy & ~red]])
+        redondas = np.concatenate([inst[proy & red], inst[~proy & red]])
+        n, nr = len(rectas), len(redondas)
+        ns_rect, ns_red = int((proy & ~red).sum()), int((proy & red).sum())
+        for buf, arr in ((self.ibo, rectas), (self.ibo_r, redondas)):
+            if len(arr) * INST * 4 > buf.size:
+                buf.orphan(len(arr) * INST * 4 * 2)
+            if len(arr):
+                buf.write(np.ascontiguousarray(arr, "f4").tobytes())
         # 1) sombras desde la luz principal
         sd = np.asarray(amb["sol_dir"], float)
         sd = sd / np.linalg.norm(sd)
@@ -279,7 +359,10 @@ class Renderizador:
         ctx.enable(moderngl.DEPTH_TEST)
         ctx.disable(moderngl.CULL_FACE)
         self.prog_s["u_vp"].write(_gl(lvp))
-        self.vao_s.render(moderngl.TRIANGLES, instances=n if n_sombra is None else n_sombra)
+        if ns_rect:
+            self.vao_s.render(moderngl.TRIANGLES, instances=ns_rect)
+        if ns_red:
+            self.vao_sr.render(moderngl.TRIANGLES, instances=ns_red)
         # 2) escena
         self.fbo_ms.use()
         fc = amb["niebla_col"]
@@ -298,6 +381,11 @@ class Renderizador:
         p["u_fog_den"].value = float(amb.get("niebla", 0.0))
         p["u_fill"].value = tuple(amb.get("relleno", (0.10, 0.10, 0.11)))
         p["u_rim"].value = tuple(amb.get("contorno", (0.30, 0.34, 0.42)))
+        p["u_cielo_alto"].value = tuple(amb.get("cielo_alto", (0.12, 0.30, 0.80)))
+        p["u_cielo_hor"].value = tuple(amb.get("cielo_horizonte", (0.60, 0.75, 0.95)))
+        p["u_nubes"].value = float(amb.get("nubes", 0.0))
+        p["u_estrellas"].value = float(amb.get("estrellas", 0.0))
+        p["u_cara"].value = CARA_FRACCION
         luces = amb.get("luces", [])[:8]
         p["u_nl"].value = len(luces)
         lp = np.zeros((8, 4), "f4")
@@ -309,7 +397,10 @@ class Renderizador:
         self.tex.use(0)
         self.sombra_tex.use(1)
         p["u_tex"].value, p["u_shadow"].value = 0, 1
-        self.vao.render(moderngl.TRIANGLES, instances=n)
+        if n:
+            self.vao.render(moderngl.TRIANGLES, instances=n)
+        if nr:
+            self.vao_r.render(moderngl.TRIANGLES, instances=nr)
         ctx.copy_framebuffer(self.fbo_r, self.fbo_ms)
         # 3) etalonaje
         self.fbo_out.use()
@@ -345,15 +436,16 @@ def rot_ypr(yaw=0.0, pitch=0.0, roll=0.0):
     return ry @ rx @ rz
 
 
-def pieza(pos, tam, color, mat="liso", rot=None, emision=0.0, uv=0.0):
-    """Una fila de instancia. color en 0–255 (sRGB) o 0–1. uv: 0 escenario, 1 cara, 2 personaje."""
+def pieza(pos, tam, color, mat="liso", rot=None, emision=0.0, uv=0.0, redondeo=0.0):
+    """Una fila de instancia. color en 0–255 (sRGB) o 0–1. uv: 0 escenario, 1 calcomanía, 2 personaje,
+    4 cabeza con cara pintada (mat = capa de la cara), 5 cielo. redondeo: radio de las aristas en metros."""
     col = np.asarray(color, float)
     if col.max() > 1.0:
         col = col / 255.0
     r = np.identity(3) if rot is None else rot
     capa = texturas.capa(mat) if isinstance(mat, str) else int(mat)
     # el shader lee la mat3 por columnas
-    return np.concatenate([r.T.reshape(-1), pos, tam, col, [capa, emision, uv]]).astype("f4")
+    return np.concatenate([r.T.reshape(-1), pos, tam, col, [capa, emision, uv, redondeo]]).astype("f4")
 
 
 def apilar(filas):

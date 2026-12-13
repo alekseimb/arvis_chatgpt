@@ -16,7 +16,7 @@ MATERIALES = {
     "liso": 2.0, "madera": 2.0, "baldosa": 1.2, "ladrillo": 1.6, "cesped": 2.5, "hormigon": 3.0,
     "moqueta": 2.0, "papel": 1.5, "metal": 1.0, "tierra": 3.0, "tela": 1.0, "hojas": 1.5,
     "asfalto": 4.0, "pizarra": 2.0, "ventana": 1.0, "taquilla": 1.0, "corteza": 1.0, "azulejo": 0.8,
-    "plastico": 2.0, "pelo": 0.6, "vaquero": 0.5,
+    "plastico": 2.0, "pelo": 0.6, "vaquero": 0.5, "adoquin": 1.3, "estuco": 2.5, "teja": 1.2,
 }
 EXPRESIONES = ["neutral", "feliz", "habla", "miedo", "enfado", "sospecha", "sorpresa", "cerrados", "triste", "malvado"]
 ESTILOS_CARA = ["redondos", "pestanas", "serios", "brillo"]
@@ -67,6 +67,24 @@ def _material(nombre, k):
     if nombre in ("baldosa", "azulejo"):
         v = 0.86 + 0.1 * r
         v[((x * 2) % 1 < 0.03) | ((y * 2) % 1 < 0.03)] = 0.55
+        return _gris(v)
+    if nombre == "adoquin":     # piedras redondeadas en hileras (calle de pueblo)
+        fila = (y * 8).astype(int)
+        xx = (x * 6 + 0.5 * (fila % 2)) % 1
+        yy = (y * 8) % 1
+        piedra = _ruido(escala=48, octavas=1, semilla=k + 3)          # cada piedra con su tono
+        d = np.sqrt(((xx - 0.5) / 0.5) ** 4 + ((yy - 0.5) / 0.5) ** 4) ** 0.5
+        v = 0.74 + 0.10 * np.clip(1.0 - d, 0, 1) + 0.10 * piedra + 0.05 * _ruido(escala=16, semilla=k)
+        v[d > 0.92] = 0.58
+        return _gris(v)
+    if nombre == "estuco":      # pared enlucida, casi lisa
+        return _gris(0.9 + 0.08 * _ruido(escala=10, octavas=3, semilla=k))
+    if nombre == "teja":
+        fila = (y * 6).astype(int)
+        xx = (x * 5 + 0.5 * (fila % 2)) % 1
+        yy = (y * 6) % 1
+        v = 0.7 + 0.25 * (1 - yy) + 0.06 * r
+        v[(xx < 0.05) | (yy < 0.06)] = 0.45
         return _gris(v)
     if nombre == "ladrillo":
         fila = (y * 8).astype(int)
