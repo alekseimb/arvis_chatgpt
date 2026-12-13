@@ -53,5 +53,11 @@
     "piel": [236, 196, 160], "camiseta": [128, 130, 138], "pantalon": [66, 68, 78], "zapatos": [36, 36, 40],
     "pelo": {"estilo": "largo", "color": [58, 44, 38]}, "accesorios": ["bufanda"], "color_accesorio": [96, 98, 108],
     "cara": "serios", "voz": {"mezcla": {"ef_dora": 1.0}, "velocidad": 0.95, "tono": -1.0}, "color_texto": "#C9F2D2"
+  },
+  "alex": {
+    "nombre": "Alex", "rol": "jugador que se conecta cada noche a las diez con sus tres mejores amigos", "escala": 1.0,
+    "piel": [232, 186, 140], "camiseta": [236, 124, 40], "pantalon": [52, 56, 66], "zapatos": [40, 40, 44],
+    "pelo": {"estilo": "pinchos", "color": [28, 24, 22]}, "accesorios": ["auriculares"], "color_accesorio": [30, 30, 34],
+    "cara": "redondos", "voz": {"mezcla": {"em_alex": 0.6, "em_santa": 0.4}, "velocidad": 1.1, "tono": 1.0}, "color_texto": "#FF9A3D"
   }
 }

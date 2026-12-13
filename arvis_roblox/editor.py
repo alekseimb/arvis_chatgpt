@@ -17,7 +17,8 @@ from .config import CRF, FPS, H, PRESET, RH, RW, W
 from .render import Renderizador, apilar, proyectar
 
 # planos en los que la cara del personaje en foco tiene que verse dentro del encuadre
-PLANOS_CON_CARA = {"medio", "primer_plano", "contrapicado", "picado", "dos", "hombro", "orbita", "seguimiento", "revelacion"}
+PLANOS_CON_CARA = {"medio", "primer_plano", "contrapicado", "picado", "dos", "hombro", "orbita", "seguimiento", "revelacion",
+                   "fija"}
 
 _R = {}
 

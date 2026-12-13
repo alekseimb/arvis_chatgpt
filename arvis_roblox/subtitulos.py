@@ -17,6 +17,7 @@ ScaledBorderAndShadow: yes
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
 Style: Sub,{f},84,&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,1,0,1,7,3,2,90,110,560,1
 Style: Portada,{f},92,&H004DD8FF,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,1,0,1,8,4,8,70,70,250,1
+Style: Mensaje,{f},50,&H00FFFFFF,&H00FFFFFF,&H50140F0C,&H00000000,0,0,0,0,100,100,1,0,3,22,0,8,110,110,190,1
 Style: Rotulo,{f},112,&H002A2AFF,&H00FFFFFF,&H00000000,&HB4000000,0,0,0,0,100,100,2,0,1,10,6,2,70,70,420,1
 
 [Events]
@@ -55,10 +56,10 @@ def trozos(palabras, max_pal=3, max_car=17):
     return out
 
 
-def lineas_rotulo(texto, max_car=13):
+def lineas_rotulo(texto, max_car=13, mayusculas=True):
     """Parte el rótulo en líneas cortas (el estilo no hace saltos solo y a 112 px caben ~14 letras por línea)."""
     lineas, act = [], ""
-    for w in _limpia(texto.upper()).split():
+    for w in _limpia(texto.upper() if mayusculas else texto).split():
         prueba = (act + " " + w).strip()
         if len(prueba) > max_car and act:
             lineas.append(act)
@@ -74,6 +75,15 @@ def generar(plan, ruta, portada=None):
     for f in plan.beats:
         b = f["beat"]
         _, palabras = plan.audios[f["i"]]
+        if b.get("mensaje") and b["voz"] != NARRADOR:
+            # mensaje privado de un personaje (en una caja, con su nombre y «desconectado»); la voz lo lee
+            pj = plan.reparto[b["voz"]]
+            cab = "{\\fs36\\c%s}MENSAJE PRIVADO DE %s{\\c&H00A0A0A0&} · DESCONECTADO" % (
+                _ass_color(pj["color_texto"]), _limpia(pj["nombre"].upper()))
+            cuerpo = "\\N".join(lineas_rotulo(b["texto"], max_car=26, mayusculas=False))
+            eventos.append((f["t_voz"] - 0.15, f["t1"], "Mensaje", "{\\fad(120,80)}" + cab + "\\N{\\r}" + cuerpo))
+            eventos.append((f["t_voz"], f["t1"], "_cubre", None))
+            continue
         if b.get("rotulo"):
             # mensaje en pantalla: sustituye a los subtítulos de ese beat (aparece con un pequeño temblor)
             ini = f["t0"] + f.get("negro", 0.0)

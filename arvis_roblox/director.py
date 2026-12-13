@@ -136,7 +136,11 @@ def _pistas(p):
             d["accion"], d["accion_mov"] = acc, acc_mov
             # mirada: «orienta» manda; si no, al que habla; si habla él, al más cercano; si se mueve, hacia donde va
             otros = [o for o in vis if o != pj]
-            if pj in b.get("orienta", {}):
+            if pj in b.get("mira_camara", {}) and b.get("camara"):
+                mx, mz, _ = s.marcas[b["camara"]]
+                d["yaw1"] = _yaw_hacia(d["pos1"], (mx, mz))
+                d["giro_lento"] = float(b["mira_camara"][pj])
+            elif pj in b.get("orienta", {}):
                 mx, mz, _ = s.marcas[b["orienta"][pj]]
                 d["yaw1"] = _yaw_hacia(d["pos1"], (mx, mz))
             elif d["pos1"] != d["pos0"]:
@@ -191,7 +195,10 @@ def personajes_en(p, t):
                 accion = d["accion"] if d["accion"] not in animacion.EN_MOVIMIENTO else "quieto"
         else:
             pos = (x0, z0)
-            k_yaw = animacion.suave(tb / 0.35)
+            if d.get("giro_lento"):       # se gira despacio (empieza a los 0,4 s del beat)
+                k_yaw = animacion.suave((tb - 0.4) / d["giro_lento"])
+            else:
+                k_yaw = animacion.suave(tb / 0.35)
             dy = (d["yaw1"] - d["yaw0"] + math.pi) % (2 * math.pi) - math.pi
             yaw = d["yaw0"] + dy * k_yaw
         fase = (_semilla(pj) % 100) / 37.0
@@ -253,7 +260,7 @@ def _planos(p):
         vis = list(p.pistas[k])
         n_vis = len(vis)
         primero_escena = k == 0 or p.beats[k - 1]["escena"] != f["escena"]
-        tipo = b.get("plano")
+        tipo = "fija" if b.get("camara") else b.get("plano")
         if not tipo:
             if k == 0:
                 tipo = "revelacion" if p.h["genero"] in ("terror", "misterio") else "primer_plano"
@@ -280,11 +287,13 @@ def _planos(p):
             temblor = 0.45
         dur = f["t1"] - f["t0"]
         trozos = [(f["t0"], f["t1"], tipo)]
-        if dur > MAX_PLANO and tipo != "general":
+        if tipo == "fija":
+            pass
+        elif dur > MAX_PLANO and tipo != "general":
             m = f["t0"] + dur * 0.55
             otro = next(x for x in alterna.get(tipo, ["medio"]) if not (x in ("dos", "hombro") and n_vis < 2))
             trozos = [(f["t0"], m, tipo), (m, f["t1"], otro)]
-        elif dur > MAX_PLANO + 1.5:
+        elif dur > MAX_PLANO + 1.5 and tipo != "fija":
             m = f["t0"] + dur * 0.5
             trozos = [(f["t0"], m, tipo), (m, f["t1"], "dos" if n_vis > 1 else "medio")]
         for t0, t1, tp in trozos:
@@ -314,6 +323,10 @@ def camara_en(p, t, estados):
         x, z, _ = s.marcas[pl["detalle"]]
         punto = (x, 1.1, z)
     u = (t - pl["t0"]) / max(0.05, pl["t1"] - pl["t0"])
+    marca_cam = p.beats[pl["beat"]]["beat"].get("camara")
+    if pl["tipo"] == "fija" and marca_cam:
+        mx, mz, _ = s.marcas[marca_cam]
+        return camara.fija((mx, 1.5, mz), H, u, pl["t1"] - pl["t0"], pl["semilla"], pl["temblor"], s.lim)
     fo = {"cabeza": H, "frente": personajes.frente(est[foco]["yaw"])}
     clave = id(pl)
     if clave not in p.ajustes:

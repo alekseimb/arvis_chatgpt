@@ -306,6 +306,7 @@ def _sotano(e, rng, v):
     e.marca("cajas", -1.2, -1.0, math.pi)
     e.marca("estanteria", 2.2, -1.6, -math.pi / 2)
     e.marca("centro", 0.3, 0.5, math.pi)
+    e.marca("fondo", 0.7, 2.7, math.pi)       # añadida el 13/12/2026: junto a la pared del fondo, detrás del centro
     e.planos = [((2.6, 2.1, 2.9), (-0.8, 0.8, -1.8)), ((-2.8, 1.9, -2.8), (1.0, 0.8, 1.5))]
 
 

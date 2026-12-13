@@ -93,8 +93,16 @@ def validar(h, reparto):
                 if pj not in h["personajes"] or m not in mk:
                     err.append("%s: «aparece» %s no válido" % (donde, ap))
                 presentes.add(pj)
-            if b.get("voz") != NARRADOR and b.get("voz") not in presentes:
+            if b.get("mensaje"):
+                if b.get("voz") == NARRADOR:
+                    err.append("%s: un «mensaje» lo manda un personaje, no el narrador" % donde)
+            elif b.get("voz") != NARRADOR and b.get("voz") not in presentes:
                 err.append("%s: %s habla sin estar en la escena (posiciones o aparece)" % (donde, b.get("voz")))
+            if b.get("camara") and b["camara"] not in mk:
+                err.append("%s: cámara en la marca «%s», que no existe" % (donde, b["camara"]))
+            for pj, sg in b.get("mira_camara", {}).items():
+                if not b.get("camara") or pj not in presentes or not (isinstance(sg, (int, float)) and 0.5 <= sg <= 4):
+                    err.append("%s: mira_camara %s no válido (hace falta «camara» y 0,5–4 s)" % (donde, pj))
             for pj, a in b.get("accion", {}).items():
                 if a not in animacion.ACCIONES:
                     err.append("%s: acción desconocida %s" % (donde, a))

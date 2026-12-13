@@ -1,0 +1,250 @@
+{
+ "id": "RB-0023",
+ "titulo": "Mis amigos me escribían… pero estaban desconectados",
+ "genero": "terror",
+ "portada": "Ahora solo falta uno",
+ "origen": "Idea de Aleksei (13/12/2026), adaptada por ARVIS",
+ "personajes": [
+  "alex",
+  "mia",
+  "dani",
+  "sofi",
+  "ruiz"
+ ],
+ "escenas": [
+  {
+   "escenario": "dormitorio",
+   "variante": "noche",
+   "posiciones": {
+    "alex": "cama"
+   },
+   "beats": [
+    {
+     "voz": "narrador",
+     "texto": "Sus amigos le escribían… pero estaban desconectados.",
+     "foco": "alex",
+     "emocion": "miedo",
+     "accion": {
+      "alex": "sienta"
+     },
+     "sfx": "notificacion"
+    },
+    {
+     "voz": "narrador",
+     "texto": "Cada noche, a las diez, Alex jugaba con sus tres mejores amigos.",
+     "foco": "alex",
+     "emocion": "feliz",
+     "accion": {
+      "alex": "sienta"
+     }
+    }
+   ]
+  },
+  {
+   "escenario": "parque",
+   "variante": "noche",
+   "posiciones": {
+    "alex": "entrada"
+   },
+   "beats": [
+    {
+     "voz": "narrador",
+     "texto": "Pero esa noche entró al juego… y no había nadie.",
+     "foco": "alex",
+     "mover": {
+      "alex": "centro"
+     },
+     "emocion": "sorpresa",
+     "sfx": "viento",
+     "plano": "seguimiento"
+    },
+    {
+     "voz": "dani",
+     "mensaje": true,
+     "texto": "Alex, si estás leyendo esto, no confíes en nadie. Ni siquiera en mí.",
+     "foco": "alex",
+     "reaccion": {
+      "alex": "sorpresa"
+     },
+     "accion": {
+      "alex": "mira"
+     },
+     "sfx": "notificacion"
+    },
+    {
+     "voz": "alex",
+     "texto": "Muy gracioso, Dani. Seguro que es una broma.",
+     "emocion": "feliz",
+     "accion": {
+      "alex": "rie"
+     }
+    },
+    {
+     "voz": "mia",
+     "mensaje": true,
+     "texto": "No es una broma, Alex.",
+     "foco": "alex",
+     "reaccion": {
+      "alex": "sospecha"
+     },
+     "sfx": "notificacion"
+    },
+    {
+     "voz": "sofi",
+     "mensaje": true,
+     "texto": "Estamos aquí dentro. Ayúdanos.",
+     "foco": "alex",
+     "reaccion": {
+      "alex": "miedo"
+     },
+     "accion": {
+      "alex": "tiembla"
+     },
+     "sfx": "notificacion",
+     "plano": "primer_plano"
+    }
+   ]
+  },
+  {
+   "escenario": "aula",
+   "variante": "dia",
+   "posiciones": {
+    "alex": "pupitre",
+    "ruiz": "profesor"
+   },
+   "beats": [
+    {
+     "voz": "narrador",
+     "texto": "Al día siguiente, sus tres amigos no fueron al colegio.",
+     "foco": "alex",
+     "emocion": "triste",
+     "plano": "detalle",
+     "detalle": "pupitre2"
+    },
+    {
+     "voz": "alex",
+     "texto": "Señor Ruiz, ¿dónde están Mia, Dani y Sofi?",
+     "emocion": "miedo"
+    },
+    {
+     "voz": "ruiz",
+     "texto": "¿Quiénes? En esta clase nunca ha habido nadie con esos nombres.",
+     "emocion": "sospecha",
+     "reaccion": {
+      "alex": "miedo"
+     }
+    }
+   ]
+  },
+  {
+   "escenario": "sotano",
+   "variante": "apagon",
+   "posiciones": {
+    "alex": "escalera",
+    "mia": "cajas",
+    "dani": "caldera",
+    "sofi": "estanteria"
+   },
+   "beats": [
+    {
+     "voz": "narrador",
+     "texto": "Esa noche encontró una partida privada: «Los cuatro para siempre».",
+     "rotulo": "Los cuatro para siempre",
+     "foco": "alex",
+     "mover": {
+      "alex": "centro"
+     },
+     "accion": {
+      "mia": "sienta",
+      "dani": "sienta",
+      "sofi": "sienta"
+     },
+     "emocion": "miedo",
+     "sfx": "puerta",
+     "plano": "seguimiento"
+    },
+    {
+     "voz": "narrador",
+     "texto": "Dentro, sus tres amigos le esperaban sentados en la oscuridad.",
+     "foco": "dani",
+     "accion": {
+      "mia": "sienta",
+      "dani": "sienta",
+      "sofi": "sienta"
+     },
+     "emocion": "malvado",
+     "reaccion": {
+      "mia": "malvado",
+      "sofi": "malvado"
+     },
+     "plano": "dos"
+    },
+    {
+     "voz": "dani",
+     "texto": "Por fin has vuelto. Ahora solo falta uno.",
+     "giro": true,
+     "emocion": "malvado",
+     "accion": {
+      "mia": "sienta",
+      "sofi": "sienta"
+     },
+     "reaccion": {
+      "alex": "miedo",
+      "mia": "malvado",
+      "sofi": "malvado"
+     },
+     "sfx": "golpe",
+     "plano": "medio"
+    },
+    {
+     "voz": "alex",
+     "texto": "¿Uno… quién?",
+     "emocion": "miedo",
+     "accion": {
+      "alex": "tiembla",
+      "mia": "sienta",
+      "sofi": "sienta"
+     },
+     "plano": "primer_plano"
+    },
+    {
+     "voz": "narrador",
+     "texto": "Y su propio personaje se giró, muy despacio, hacia la cámara…",
+     "foco": "alex",
+     "camara": "fondo",
+     "mira_camara": {
+      "alex": 2.6
+     },
+     "emocion": "malvado",
+     "accion": {
+      "mia": "sienta",
+      "sofi": "sienta"
+     },
+     "reaccion": {
+      "mia": "malvado",
+      "sofi": "malvado",
+      "dani": "malvado"
+     },
+     "sfx": "latido",
+     "pausa": 0.8
+    }
+   ]
+  }
+ ],
+ "seo": {
+  "descripcion": "Cada noche jugaban los cuatro juntos. Una noche, sus amigos le escriben… aunque están desconectados. ¿Quién es el que falta?",
+  "hashtags": [
+   "#historias",
+   "#terror",
+   "#misterio",
+   "#animacion",
+   "#shorts"
+  ]
+ },
+ "editorial": {
+  "gancho": 9,
+  "originalidad": 8,
+  "narrativa": 8,
+  "final": 9
+ }
+}

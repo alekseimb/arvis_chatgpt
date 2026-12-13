@@ -205,3 +205,29 @@ def test_reencuadre_mantiene_la_cabeza_en_cuadro():
     t = camara._reencuadrar(eye, lejos, H, 52)
     x, y = camara.en_pantalla(eye, t, H, 52)
     assert abs(x) <= 0.78 and abs(y) <= 0.78
+
+
+# ---------------------------------------------------------------- mensajes privados y cámara fija (RB-0023)
+def test_mensaje_y_camara_fija(banco, rep, tmp_path):
+    h = next(x for x in banco if x["id"] == "RB-0023")
+    assert historias.validar(h, rep)[0] == []
+    p = director.preparar(h, rep)
+    ass = tmp_path / "s.ass"
+    subtitulos.generar(p, str(ass))
+    txt = ass.read_text(encoding="utf-8")
+    assert "MENSAJE PRIVADO DE DANI" in txt and "DESCONECTADO" in txt
+    f = p.beats[-1]
+    assert f["beat"].get("camara") == "fondo"
+    pl = next(x for x in p.planos if x["beat"] == len(p.beats) - 1)
+    assert pl["tipo"] == "fija"
+    # al final del beat, Alex mira hacia la cámara fija (se ha girado)
+    est = dict(director.personajes_en(p, f["t1"] - 0.05))
+    cam = director.camara_en(p, f["t1"] - 0.05, list(est.items()))
+    fr = personajes.frente(est["alex"]["yaw"])
+    hacia = np.array(cam["eye"]) - personajes.punto_cabeza(rep["alex"], est["alex"])
+    assert fr[0] * hacia[0] + fr[2] * hacia[2] > 0
+    mala = copy.deepcopy(h)
+    mala["escenas"][3]["beats"][-1]["camara"] = "no_existe"
+    mala["escenas"][1]["beats"][1]["voz"] = "narrador"
+    err = " ".join(historias.validar(mala, rep)[0])
+    assert "cámara" in err and "mensaje" in err

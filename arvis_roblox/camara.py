@@ -10,7 +10,7 @@ import numpy as np
 from .config import RH, RW
 
 TIPOS = ["general", "medio", "primer_plano", "dos", "hombro", "contrapicado", "picado", "revelacion", "seguimiento",
-         "detalle", "pov", "orbita"]
+         "detalle", "pov", "orbita", "fija"]
 
 
 def _suave(x):
@@ -144,6 +144,20 @@ def plano(tipo, u, dur, foco, otros, lim, semilla=0, temblor=0.0, punto=None, pl
         roll = 0.03 * temblor * math.sin(t * 29)
     eye = _limitar(eye, lim, target)
     return {"eye": eye, "target": target, "fov": fov, "roll": roll}
+
+
+def fija(ojo, H, u, dur, semilla=0, temblor=0.0, lim=None):
+    """Cámara quieta en un punto del escenario (una marca) que mira a la cabeza del personaje en foco y se acerca
+    muy despacio. Sirve para que un personaje se gire hacia ella («mira_camara»)."""
+    ojo = np.asarray(ojo, float)
+    eye = ojo + (H - ojo) * 0.14 * _suave(u)
+    target = H + np.array([0, -0.12, 0])
+    t = u * dur
+    amp = 0.008 + 0.05 * temblor
+    eye = eye + np.array([_ruido(t, semilla, 0.7), _ruido(t, semilla + 3, 0.8), _ruido(t, semilla + 7, 0.6)]) * amp
+    if lim is not None:
+        eye = _limitar(eye, lim, target)
+    return {"eye": eye, "target": target, "fov": 44, "roll": 0.0}
 
 
 def en_pantalla(eye, target, punto, fov, aspecto=RW / RH, roll=0.0):

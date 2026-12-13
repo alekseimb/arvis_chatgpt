@@ -48,12 +48,15 @@ un beat con `"giro": true` y un final que cierra (mejor con pregunta o frase que
 | `rotulo` | Mensaje grande en pantalla (≤ 40 caracteres) durante el beat; sustituye a los subtítulos de ese beat |
 | `negro` | Corte a negro de 0,1–0,5 s al empezar el beat (la voz y el golpe del giro llegan después del negro) |
 | `orienta` | `{personaje: marca}`: hacia dónde mira, aunque otro hable (p. ej. de espaldas a algo que aparece detrás) |
+| `mensaje` | `true`: el texto es un mensaje privado de `voz` (caja con su nombre y «desconectado»); ese personaje puede no estar en la escena |
+| `camara` | Marca donde se pone una cámara fija para ese beat (mira a la cabeza del `foco` y se acerca despacio) |
+| `mira_camara` | `{personaje: segundos}` (0,5–4): se gira despacio hacia la cámara fija del beat |
 | `giro` | `true` en el beat del giro (uno por historia) |
 
 ## Personajes (datos/personajes.json)
 
 leo · mia · dani · sofi · ruiz (conserje) · carla (hermana de Leo) · sombra (figura sin rostro) ·
-npc_portal y npc_esquina (NPC de la ciudad, ropa gris igual, voz seria).
+npc_portal y npc_esquina (NPC de la ciudad, ropa gris igual, voz seria) · alex (jugador con auriculares).
 
 ## Escenarios y sus marcas
 
@@ -64,7 +67,7 @@ npc_portal y npc_esquina (NPC de la ciudad, ropa gris igual, voz seria).
 | aula | pizarra, profesor, pupitre, pupitre2, puerta, centro |
 | bosque | camino_lejos, camino, claro, entrada, cabana, arboles, centro |
 | hospital | fondo, camilla, medio, entrada, pasillo, puerta, centro |
-| sotano | escalera, caldera, cajas, estanteria, centro |
+| sotano | escalera, caldera, cajas, estanteria, centro, fondo |
 | salon | sofa, tele, ventana, puerta, centro |
 | calle | acera, acera_lejos, coche, cruce, portal, centro, entrada, acera_portal, esquina, detras |
 | parque | camino_lejos, camino, banco, entrada, columpio, centro |
