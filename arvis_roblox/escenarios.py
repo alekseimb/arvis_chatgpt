@@ -48,26 +48,30 @@ def _tono(rng, base, var=18):
 
 
 def _ambiente(e, variante, interior=True):
+    """Luz y etalonaje por momento del día. Pensado para pantallas de móvil: de noche se mantiene el tono azul,
+    pero las caras y los personajes se leen (luz de relleno desde la cámara y luz de contorno)."""
     noche = variante in ("noche", "apagon")
     if variante == "dia":
         e.amb = dict(sol_dir=(-0.45, -1, -0.35), sol_col=(1.5, 1.4, 1.25), cielo=(0.55, 0.6, 0.7), suelo=(0.25, 0.22, 0.2),
-                     niebla_col=(0.62, 0.72, 0.86), niebla=0.012)
-        e.post = dict(gain=(1.0, 1.0, 1.0), sat=1.08, vig=0.45, exp=1.0)
+                     niebla_col=(0.62, 0.72, 0.86), niebla=0.010, relleno=(0.06, 0.06, 0.06), contorno=(0.32, 0.36, 0.42))
+        e.post = dict(sat=1.15, vig=0.25, exp=1.05, contrast=1.05)
     elif variante == "tarde":
         e.amb = dict(sol_dir=(-0.8, -0.45, -0.3), sol_col=(1.6, 0.95, 0.55), cielo=(0.45, 0.38, 0.45), suelo=(0.22, 0.16, 0.14),
-                     niebla_col=(0.78, 0.55, 0.45), niebla=0.015)
-        e.post = dict(gain=(1.05, 0.98, 0.92), sat=1.1, vig=0.55, exp=1.0)
+                     niebla_col=(0.78, 0.55, 0.45), niebla=0.013, relleno=(0.09, 0.08, 0.07), contorno=(0.55, 0.38, 0.26))
+        e.post = dict(gain=(1.03, 0.99, 0.95), sat=1.15, vig=0.3, exp=1.05, contrast=1.05)
     else:
         if interior:
-            e.amb = dict(sol_dir=(-0.35, -1, 0.45), sol_col=(0.28, 0.34, 0.55), cielo=(0.07, 0.08, 0.13),
-                         suelo=(0.03, 0.03, 0.05), niebla_col=(0.02, 0.025, 0.05), niebla=0.03)
+            e.amb = dict(sol_dir=(-0.35, -1, 0.45), sol_col=(0.30, 0.36, 0.58), cielo=(0.09, 0.10, 0.16),
+                         suelo=(0.04, 0.04, 0.06), niebla_col=(0.025, 0.03, 0.06), niebla=0.025)
         else:
             e.amb = dict(sol_dir=(-0.35, -1, 0.45), sol_col=(0.42, 0.5, 0.85), cielo=(0.11, 0.13, 0.22),
-                         suelo=(0.04, 0.04, 0.06), niebla_col=(0.035, 0.045, 0.09), niebla=0.045)
-        e.post = dict(gain=(0.95, 1.0, 1.12), sat=0.85, vig=0.8, exp=1.25, grain=0.018)
+                         suelo=(0.04, 0.04, 0.06), niebla_col=(0.035, 0.045, 0.09), niebla=0.04)
+        e.amb.update(relleno=(0.12, 0.13, 0.17), contorno=(0.20, 0.30, 0.55))
+        e.post = dict(gain=(0.95, 1.0, 1.1), sat=1.05, vig=0.45, exp=1.2 if interior else 1.4, contrast=1.08)
     if variante == "apagon":
-        e.amb["sol_col"] = (0.12, 0.14, 0.24)
-        e.post["exp"] = 1.4
+        e.amb["sol_col"] = (0.14, 0.16, 0.28)
+        e.amb["relleno"] = (0.11, 0.12, 0.17)
+        e.post["exp"] = 1.35
     return noche
 
 
@@ -269,7 +273,7 @@ def _hospital(e, rng, v):
             e.luz((0, 2.7, z), (0.55, 0.85, 0.6), 6.0, parpadea=True)
     e.caja((0, 2.0, -8.95), (1.0, 0.3, 0.05), (40, 200, 90), "liso", emision=1.0)        # salida
     e.luz((0, 2.0, -8.3), (0.2, 0.9, 0.35), 3.0)
-    e.post.update(gain=(0.92, 1.05, 0.95), sat=0.7, vig=0.9, grain=0.022)
+    e.post.update(gain=(0.94, 1.04, 0.97), sat=0.9, vig=0.5)
     for nombre, x, z in (("fondo", 0.4, -6.5), ("camilla", 0.2, -2.5), ("medio", -0.3, 0.5), ("entrada", 0.4, 7.0),
                          ("pasillo", 0.6, 1.8)):
         e.marca(nombre, x, z, math.pi)
@@ -296,7 +300,7 @@ def _sotano(e, rng, v):
     if v != "apagon":
         e.caja((0, 2.35, 0), (0.12, 0.18, 0.12), (255, 240, 200), "liso", emision=1.0)
         e.luz((0, 2.2, 0), (1.5, 1.2, 0.8), 6.0, parpadea=True)
-    e.post.update(gain=(1.05, 0.98, 0.9), sat=0.75)
+    e.post.update(gain=(1.04, 0.99, 0.93), sat=0.95)
     e.marca("escalera", -2.4, 1.6, math.pi)
     e.marca("caldera", 0.5, -2.0, math.pi)
     e.marca("cajas", -1.2, -1.0, math.pi)

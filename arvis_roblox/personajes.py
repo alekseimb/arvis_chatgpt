@@ -65,8 +65,7 @@ def _pelo(estilo, col, M, c, e=1.0):
                  ((0, 0.12, -h - 0.04), (0.70, 0.46, 0.10))],
         "calvo": [],
     }[estilo]
-    mat = "tela"
-    return [pieza(c + M @ (np.array(p) * e), tuple(np.array(s) * e), col, mat, rot=M) for p, s in trozos]
+    return [pieza(c + M @ (np.array(p) * e), tuple(np.array(s) * e), col, "pelo", rot=M, uv=2.0) for p, s in trozos]
 
 
 def piezas(pj, estado):
@@ -90,20 +89,20 @@ def piezas(pj, estado):
         Rl = rot_ypr(0, -adel)
         cadera = np.array([lado * 0.2, CADERA_Y, 0])
         centro = cadera + Rl @ np.array([0, -PIERNA[1] / 2 + 0.06, 0])
-        out.append(pieza(mundo(centro), sz(PIERNA), pj["pantalon"], "tela", rot=R @ Rl))
+        out.append(pieza(mundo(centro), sz(PIERNA), pj["pantalon"], "vaquero", rot=R @ Rl, uv=2.0))
         pie = cadera + Rl @ np.array([0, -PIERNA[1] + 0.07, 0.03])
-        out.append(pieza(mundo(pie), sz((0.40, 0.14, 0.46)), pj["zapatos"], "liso", rot=R @ Rl))
+        out.append(pieza(mundo(pie), sz((0.40, 0.14, 0.46)), pj["zapatos"], "plastico", rot=R @ Rl, uv=2.0))
     # torso
-    out.append(pieza(mundo((0, (CADERA_Y + HOMBRO_Y + 0.08) / 2, 0)), sz(TORSO), pj["camiseta"], "tela", rot=R))
+    out.append(pieza(mundo((0, (CADERA_Y + HOMBRO_Y + 0.08) / 2, 0)), sz(TORSO), pj["camiseta"], "tela", rot=R, uv=2.0))
     # brazos
     linterna = estado.get("linterna") or "linterna" in pj.get("accesorios", [])
     for lado, (adel, abre) in ((-1, p["bi"]), (1, p["bd"])):
         Ra = rot_ypr(0, -adel, lado * abre)
         hombro = np.array([lado * 0.58, HOMBRO_Y, 0])
         centro = hombro + Ra @ np.array([0, -BRAZO[1] / 2 + 0.05, 0])
-        out.append(pieza(mundo(centro), sz((BRAZO[0], BRAZO[1] - 0.22, BRAZO[2])), pj["camiseta"], "tela", rot=R @ Ra))
+        out.append(pieza(mundo(centro), sz((BRAZO[0], BRAZO[1] - 0.22, BRAZO[2])), pj["camiseta"], "tela", rot=R @ Ra, uv=2.0))
         mano = hombro + Ra @ np.array([0, -BRAZO[1] + 0.13, 0])
-        out.append(pieza(mundo(mano), sz((0.32, 0.24, 0.34)), pj["piel"], "liso", rot=R @ Ra))
+        out.append(pieza(mundo(mano), sz((0.32, 0.24, 0.34)), pj["piel"], "plastico", rot=R @ Ra, uv=2.0))
         if lado == 1 and linterna:
             out.append(pieza(mundo(hombro + Ra @ np.array([0, -BRAZO[1] - 0.02, 0.12])), sz((0.12, 0.12, 0.36)),
                              (40, 40, 44), "metal", rot=R @ Ra))
@@ -114,7 +113,7 @@ def piezas(pj, estado):
     Rh = R @ rot_ypr(p["cab_yaw"], -p["cab_pitch"])
     cuello = mundo((0, CUELLO_Y, 0))
     cabeza = cuello + Rh @ np.array([0, CABEZA / 2 + 0.01, 0]) * e
-    out.append(pieza(cabeza, (CABEZA * e,) * 3, pj["piel"], "liso", rot=Rh))
+    out.append(pieza(cabeza, (CABEZA * e,) * 3, pj["piel"], "plastico", rot=Rh, uv=2.0))
     expr = estado.get("expresion", "neutral")
     capa = "cara:%s:%s" % (pj["cara"], expr)
     emis = 0.95 if pj["cara"] == "brillo" else 0.0
@@ -126,29 +125,29 @@ def piezas(pj, estado):
     h = CABEZA / 2 * e
     for a in pj.get("accesorios", []):
         if a == "gorra":
-            out.append(pieza(cabeza + Rh @ np.array([0, h + 0.06, -0.01]), (0.72 * e, 0.16 * e, 0.72 * e), acc, "tela", rot=Rh))
-            out.append(pieza(cabeza + Rh @ np.array([0, h - 0.01, h + 0.14]), (0.62 * e, 0.05, 0.30 * e), acc, "tela", rot=Rh))
+            out.append(pieza(cabeza + Rh @ np.array([0, h + 0.06, -0.01]), (0.72 * e, 0.16 * e, 0.72 * e), acc, "tela", rot=Rh, uv=2.0))
+            out.append(pieza(cabeza + Rh @ np.array([0, h - 0.01, h + 0.14]), (0.62 * e, 0.05, 0.30 * e), acc, "tela", rot=Rh, uv=2.0))
         elif a == "gafas":
-            out.append(pieza(cabeza + Rh @ np.array([0, 0.11 * e, h + 0.03]), (0.12 * e, 0.022, 0.02), acc, "liso", rot=Rh))
+            out.append(pieza(cabeza + Rh @ np.array([0, 0.11 * e, h + 0.03]), (0.12 * e, 0.022, 0.02), acc, "liso", rot=Rh, uv=2.0))
             for lado in (-1, 1):   # solo la montura: los ojos se siguen viendo
                 cx = lado * 0.16 * e
                 for c, s in (((cx, 0.11 * e), (0.22 * e, 0.022)), ((cx, -0.07 * e), (0.22 * e, 0.022)),
                              ((cx + lado * 0.1 * e, 0.02 * e), (0.022, 0.2 * e))):
-                    out.append(pieza(cabeza + Rh @ np.array([c[0], c[1], h + 0.03]), (s[0], s[1], 0.02), acc, "liso", rot=Rh))
+                    out.append(pieza(cabeza + Rh @ np.array([c[0], c[1], h + 0.03]), (s[0], s[1], 0.02), acc, "liso", rot=Rh, uv=2.0))
         elif a == "capucha":
             for c, s in (((0, h + 0.06, -0.02), (0.78, 0.12, 0.80)), ((0, 0.02, -h - 0.07), (0.78, 0.74, 0.12)),
                          ((h + 0.06, 0.02, -0.02), (0.12, 0.74, 0.74)), ((-h - 0.06, 0.02, -0.02), (0.12, 0.74, 0.74))):
-                out.append(pieza(cabeza + Rh @ (np.array(c) * e), tuple(np.array(s) * e), acc, "tela", rot=Rh))
+                out.append(pieza(cabeza + Rh @ (np.array(c) * e), tuple(np.array(s) * e), acc, "tela", rot=Rh, uv=2.0))
         elif a == "auriculares":
-            out.append(pieza(cabeza + Rh @ np.array([0, h + 0.07, 0]), (0.74 * e, 0.06, 0.1), acc, "liso", rot=Rh))
+            out.append(pieza(cabeza + Rh @ np.array([0, h + 0.07, 0]), (0.74 * e, 0.06, 0.1), acc, "liso", rot=Rh, uv=2.0))
             for lado in (-1, 1):
-                out.append(pieza(cabeza + Rh @ np.array([lado * (h + 0.05), 0.04, 0]), (0.1, 0.26 * e, 0.26 * e), acc, "liso", rot=Rh))
+                out.append(pieza(cabeza + Rh @ np.array([lado * (h + 0.05), 0.04, 0]), (0.1, 0.26 * e, 0.26 * e), acc, "liso", rot=Rh, uv=2.0))
         elif a == "bigote":
-            out.append(pieza(cabeza + Rh @ np.array([0, -0.13 * e, h + 0.02]), (0.3 * e, 0.07 * e, 0.04), acc, "tela", rot=Rh))
+            out.append(pieza(cabeza + Rh @ np.array([0, -0.13 * e, h + 0.02]), (0.3 * e, 0.07 * e, 0.04), acc, "tela", rot=Rh, uv=2.0))
         elif a == "mochila":
-            out.append(pieza(mundo((0, 1.28, -0.33)), sz((0.6, 0.62, 0.24)), acc, "tela", rot=R))
+            out.append(pieza(mundo((0, 1.28, -0.33)), sz((0.6, 0.62, 0.24)), acc, "tela", rot=R, uv=2.0))
         elif a == "bufanda":
-            out.append(pieza(mundo((0, 1.66, 0)), sz((0.86, 0.14, 0.5)), acc, "tela", rot=R))
+            out.append(pieza(mundo((0, 1.66, 0)), sz((0.86, 0.14, 0.5)), acc, "tela", rot=R, uv=2.0))
     return out
 
 

@@ -1,0 +1,98 @@
+{
+ "antes": {
+  "resolucion_codificada": "1080x1920",
+  "fps": 30.0,
+  "mbps_video": 1.92,
+  "mb": 9.4,
+  "color": "sin etiquetar",
+  "fotogramas": [
+   {
+    "t": 1.5,
+    "nitidez": 269.4,
+    "brillo": 103.5,
+    "casi_negro_pct": 2.4,
+    "saturacion": 130.3,
+    "bloques": 1.157
+   },
+   {
+    "t": 9.0,
+    "nitidez": 81.2,
+    "brillo": 122.6,
+    "casi_negro_pct": 2.3,
+    "saturacion": 107.9,
+    "bloques": 1.301
+   },
+   {
+    "t": 21.0,
+    "nitidez": 80.0,
+    "brillo": 109.2,
+    "casi_negro_pct": 0.5,
+    "saturacion": 113.2,
+    "bloques": 1.323
+   },
+   {
+    "t": 30.0,
+    "nitidez": 167.3,
+    "brillo": 111.0,
+    "casi_negro_pct": 11.4,
+    "saturacion": 112.1,
+    "bloques": 1.348
+   }
+  ],
+  "media": {
+   "nitidez": 149.475,
+   "brillo": 111.575,
+   "casi_negro_pct": 4.15,
+   "saturacion": 115.875,
+   "bloques": 1.282
+  }
+ },
+ "despues": {
+  "resolucion_codificada": "1080x1920",
+  "fps": 60.0,
+  "mbps_video": 4.75,
+  "mb": 22.6,
+  "color": "bt709",
+  "fotogramas": [
+   {
+    "t": 1.5,
+    "nitidez": 429.9,
+    "brillo": 125.3,
+    "casi_negro_pct": 2.6,
+    "saturacion": 132.5,
+    "bloques": 0.99
+   },
+   {
+    "t": 9.0,
+    "nitidez": 155.7,
+    "brillo": 138.9,
+    "casi_negro_pct": 1.9,
+    "saturacion": 106.3,
+    "bloques": 0.997
+   },
+   {
+    "t": 21.0,
+    "nitidez": 182.9,
+    "brillo": 125.6,
+    "casi_negro_pct": 0.5,
+    "saturacion": 111.4,
+    "bloques": 1.049
+   },
+   {
+    "t": 30.0,
+    "nitidez": 264.0,
+    "brillo": 131.2,
+    "casi_negro_pct": 7.0,
+    "saturacion": 106.7,
+    "bloques": 0.942
+   }
+  ],
+  "media": {
+   "nitidez": 258.125,
+   "brillo": 130.25,
+   "casi_negro_pct": 3.0,
+   "saturacion": 114.225,
+   "bloques": 0.994
+  }
+ }
+}

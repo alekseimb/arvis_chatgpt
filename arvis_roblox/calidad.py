@@ -1,7 +1,9 @@
 """QUALITY AUDITOR · controles medidos sobre el MP4 real + rúbrica de 7 criterios (100 puntos, mínimo 85).
 
-Puertas (si falla una, el vídeo no se entrega aunque tenga buena nota): formato, duración 35–60 s, sonoridad,
-sin negros ni imagen congelada, sin planos tapados, personajes válidos y sin duplicados.
+Puertas (si falla una, el vídeo no se entrega aunque tenga buena nota): formato (1080×1920, 60 fps, H.264 4:2:0,
+BT.709 etiquetado), duración 35–60 s, sonoridad, sin negros ni imagen congelada, sin planos tapados, calidad de imagen
+(SSIM/PSNR frente a fotogramas de referencia sin pérdida, nitidez conservada, sin bloques de compresión, imagen no
+borrosa), sujeto dentro del encuadre, personajes válidos y sin duplicados.
 Rúbrica (orden de Aleksei del 13/12/2026): gancho 15 · originalidad 15 · narrativa 15 · visual 15 ·
 sincronización 15 · retención potencial 15 · final 10.
 Honestidad: gancho, originalidad, narrativa y final combinan la nota editorial que se puso al escribir la historia
@@ -13,11 +15,21 @@ import os
 import re
 import subprocess
 
+import tempfile
+
 import numpy as np
 from PIL import Image
+from scipy import ndimage
 
 from . import historias
-from .config import DURACION, FPS, H, NARRADOR, UMBRAL, W
+from .config import BITRATE_MIN_MBPS, DURACION, FPS, H, NARRADOR, UMBRAL, W
+
+# umbrales de la imagen (medidos sobre el MP4 final frente a los fotogramas renderizados sin pérdida)
+SSIM_MIN = 0.975          # similitud estructural de la luminancia (1 = idéntico)
+PSNR_MIN = 36.0           # dB, en RGB (incluye la pérdida de color del 4:2:0)
+NITIDEZ_RATIO_MIN = 0.80  # nitidez del MP4 / nitidez de la referencia
+NITIDEZ_MIN = 15.0        # varianza del laplaciano (mediana de los fotogramas): por debajo, imagen borrosa
+BLOQUES_MAX = 1.20        # bordes en la rejilla de 8 px / bordes fuera de ella (1 = sin bloques visibles)
 
 
 def _ff(args):
@@ -45,6 +57,8 @@ def medir(mp4):
     num, den = (v.get("r_frame_rate", "0/1").split("/") + ["1"])[:2]
     m = {"ancho": v.get("width"), "alto": v.get("height"), "codec_v": v.get("codec_name"), "pix": v.get("pix_fmt"),
          "fps": round(float(num) / float(den or 1), 2), "codec_a": a.get("codec_name"),
+         "color": [v.get("color_space"), v.get("color_primaries"), v.get("color_transfer"), v.get("color_range")],
+         "mbps_video": round(int(v.get("bit_rate") or 0) / 1e6, 2), "kbps_audio": round(int(a.get("bit_rate") or 0) / 1e3),
          "duracion": round(float(info.get("format", {}).get("duration", 0)), 2),
          "mb": round(os.path.getsize(mp4) / 1e6, 1)}
     s = _ff(["-i", mp4, "-filter_complex", "ebur128=peak=true", "-map", "0:a"])
@@ -74,13 +88,78 @@ def imagen(stills):
     return out
 
 
+def _luma(rgb):
+    rgb = rgb.astype(np.float32)
+    return rgb[..., 0] * 0.2126 + rgb[..., 1] * 0.7152 + rgb[..., 2] * 0.0722
+
+
+def ssim(a, b):
+    """SSIM clásico (ventana gaussiana σ=1,5) sobre luminancia 0–255."""
+    c1, c2 = (0.01 * 255) ** 2, (0.03 * 255) ** 2
+    f = lambda x: ndimage.gaussian_filter(x, 1.5, truncate=3.5)
+    ma, mb = f(a), f(b)
+    va, vb, cab = f(a * a) - ma * ma, f(b * b) - mb * mb, f(a * b) - ma * mb
+    return float(np.mean(((2 * ma * mb + c1) * (2 * cab + c2)) / ((ma * ma + mb * mb + c1) * (va + vb + c2))))
+
+
+def psnr(a, b):
+    mse = float(np.mean((a.astype(np.float32) - b.astype(np.float32)) ** 2))
+    return 99.0 if mse < 1e-9 else round(10 * np.log10(255.0 ** 2 / mse), 2)
+
+
+def nitidez(y):
+    return float(ndimage.laplace(y).var())
+
+
+def bloques(y):
+    """Bordes que caen justo en la rejilla de 8 px (bloques de compresión) frente al resto. ≈1 si no hay bloques."""
+    dx = np.abs(np.diff(y, axis=1))
+    cols = np.arange(dx.shape[1])
+    en = dx[:, (cols % 8) == 7].mean()
+    fuera = dx[:, (cols % 8) != 7].mean()
+    return float(en / max(fuera, 1e-6))
+
+
+def decodificar(mp4, indices, carpeta):
+    """Extrae del MP4 los fotogramas indicados (convertidos a RGB con la matriz BT.709)."""
+    sel = "+".join("eq(n\\,%d)" % k for k in indices)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", mp4, "-vf",
+                    "select='%s',scale=in_color_matrix=bt709:in_range=tv:flags=accurate_rnd+full_chroma_int,format=rgb24" % sel,
+                    "-fps_mode", "passthrough", os.path.join(carpeta, "d%02d.png")], check=True)
+    return [os.path.join(carpeta, "d%02d.png" % (i + 1)) for i in range(len(indices))]
+
+
+def imagen_tecnica(mp4, informe, carpeta):
+    """Calidad de imagen del MP4 frente a los fotogramas de referencia sin pérdida que guardó el editor."""
+    refs = informe.get("referencias") or []
+    if not refs:
+        return None
+    with tempfile.TemporaryDirectory() as tmp:
+        decs = decodificar(mp4, [r["n"] for r in refs], tmp)
+        filas = []
+        for r, d in zip(refs, decs):
+            ref = np.asarray(Image.open(os.path.join(carpeta, r["png"])).convert("RGB"))
+            dec = np.asarray(Image.open(d).convert("RGB"))
+            yr, yd = _luma(ref), _luma(dec)
+            nr, nd = nitidez(yr), nitidez(yd)
+            filas.append({"t": r["t"], "ssim": round(ssim(yr, yd), 4), "psnr": psnr(ref, dec),
+                          "nitidez_ref": round(nr, 1), "nitidez_mp4": round(nd, 1), "nitidez_ratio": round(nd / max(nr, 1e-6), 3),
+                          "bloques": round(bloques(yd), 3), "brillo": round(float(yd.mean()), 1)})
+    return {"fotogramas": filas,
+            "ssim_min": min(f["ssim"] for f in filas), "psnr_min": min(f["psnr"] for f in filas),
+            "nitidez_ratio_min": min(f["nitidez_ratio"] for f in filas),
+            "nitidez_mediana": round(float(np.median([f["nitidez_mp4"] for f in filas])), 1),
+            "bloques_max": max(f["bloques"] for f in filas)}
+
+
 def evaluar(h, informe, carpeta, otras=(), shas_previos=(), reparto=None):
     """Devuelve el dictamen: puertas, medidas, desglose de la nota y decisión."""
     mp4 = os.path.join(carpeta, informe["mp4"])
     m = medir(mp4)
     img = imagen([os.path.join(carpeta, s) for s in informe["stills"]])
     puertas, avisos = {}, []
-    puertas["formato"] = (m["ancho"], m["alto"], m["codec_v"], m["pix"], m["codec_a"]) == (W, H, "h264", "yuv420p", "aac") and abs(m["fps"] - FPS) < 0.1
+    puertas["formato"] = ((m["ancho"], m["alto"], m["codec_v"], m["pix"], m["codec_a"]) == (W, H, "h264", "yuv420p", "aac")
+                          and abs(m["fps"] - FPS) < 0.1 and m["color"] == ["bt709", "bt709", "bt709", "tv"])
     puertas["duracion"] = DURACION[0] <= m["duracion"] <= DURACION[1]
     lufs_ok = m["lufs"] is not None and -15.5 <= m["lufs"] <= -12.5
     pico_ok = m["pico_dbtp"] is not None and m["pico_dbtp"] <= -0.8
@@ -92,6 +171,24 @@ def evaluar(h, informe, carpeta, otras=(), shas_previos=(), reparto=None):
     puertas["sin_planos_tapados"] = len(tapados) <= 1
     if tapados:
         avisos.append("fotogramas dudosos: " + ", ".join(x["still"] for x in tapados))
+    tec = imagen_tecnica(mp4, informe, carpeta)
+    if tec is not None:
+        puertas["calidad_imagen"] = (tec["ssim_min"] >= SSIM_MIN and tec["psnr_min"] >= PSNR_MIN
+                                     and tec["nitidez_ratio_min"] >= NITIDEZ_RATIO_MIN and tec["bloques_max"] <= BLOQUES_MAX
+                                     and tec["nitidez_mediana"] >= NITIDEZ_MIN)
+        if not puertas["calidad_imagen"]:
+            avisos.append("imagen: SSIM %.4f · PSNR %.1f dB · nitidez %.2f · bloques %.2f · nitidez mediana %.0f" % (
+                tec["ssim_min"], tec["psnr_min"], tec["nitidez_ratio_min"], tec["bloques_max"], tec["nitidez_mediana"]))
+    fuera_cuadro = [e for e in informe.get("encuadres", []) if not e["dentro"]]
+    if "encuadres" in informe:
+        puertas["sujeto_en_cuadro"] = len(fuera_cuadro) == 0
+        if fuera_cuadro:
+            avisos.append("cara fuera de encuadre en: " + ", ".join("%.1f s (%s)" % (e["t"], e["tipo"]) for e in fuera_cuadro))
+    # el bitrate solo es aviso: con imagen de síntesis limpia, CRF 14 da ~5 Mbps y la pérdida medida ya es invisible
+    if m.get("mbps_video") and m["mbps_video"] < BITRATE_MIN_MBPS and (tec is None or tec["ssim_min"] < 0.99):
+        avisos.append("bitrate de vídeo bajo para YouTube: %.1f Mbps" % m["mbps_video"])
+    if informe.get("parpadeo", {}).get("saltos_mayores_8", 0) > 0:
+        avisos.append("cambios bruscos de brillo sin corte: %d" % informe["parpadeo"]["saltos_mayores_8"])
     reparto = reparto or {}
     puertas["personajes"] = all(p in reparto for p in h["personajes"]) if reparto else True
     sims = [(historias.similitud(h, o), o["id"]) for o in otras if o["id"] != h["id"]]
@@ -149,4 +246,6 @@ def evaluar(h, informe, carpeta, otras=(), shas_previos=(), reparto=None):
     return {"id": h["id"], "nota": nota, "desglose": desglose, "puertas": puertas, "aprobado": aprobado,
             "decision": "Aprobado" if aprobado else ("Puerta fallida: " + ", ".join(k for k, ok in puertas.items() if not ok)
                                                        if not all(puertas.values()) else "Nota < %d" % UMBRAL),
-            "avisos": avisos, "medidas": m, "imagen": img, "similitud_max": round(max_sim, 3), "sha256": sha}
+            "avisos": avisos, "medidas": m, "imagen": img, "imagen_tecnica": tec,
+            "encuadre": {"comprobados": len(informe.get("encuadres", [])), "fuera": len(fuera_cuadro)},
+            "parpadeo": informe.get("parpadeo"), "similitud_max": round(max_sim, 3), "sha256": sha}

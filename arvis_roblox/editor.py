@@ -1,6 +1,8 @@
-"""VIDEO EDITOR · montaje automático: render de cada fotograma → FFmpeg (escala a 1080×1920, subtítulos, audio).
+"""VIDEO EDITOR · montaje automático: render nativo de cada fotograma (1080×1920, 60 fps) → FFmpeg (subtítulos, audio,
+H.264 BT.709 de alta calidad para subir a YouTube Shorts).
 
-Guarda también fotogramas de control (para el QUALITY AUDITOR) y la portada con la frase de gancho.
+Guarda también fotogramas de control (para el QUALITY AUDITOR), fotogramas de referencia sin pérdida (para medir lo
+que pierde la compresión), el encuadre de cada plano y la portada con la frase de gancho.
 """
 import json
 import os
@@ -11,8 +13,11 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 from . import audio, director, personajes, recursos, subtitulos
-from .config import FPS, H, RH, RW, W
-from .render import Renderizador, apilar
+from .config import CRF, FPS, H, PRESET, RH, RW, W
+from .render import Renderizador, apilar, proyectar
+
+# planos en los que la cara del personaje en foco tiene que verse dentro del encuadre
+PLANOS_CON_CARA = {"medio", "primer_plano", "contrapicado", "picado", "dos", "hombro", "orbita", "seguimiento", "revelacion"}
 
 _R = {}
 
@@ -23,7 +28,7 @@ def renderizador():
     return _R["r"]
 
 
-def _fotograma(r, plan, t):
+def _fotograma(r, plan, t, devolver_cam=False):
     estados = director.personajes_en(plan, t)
     e = director.escena_en(plan, t)
     cast, techo = plan.piezas_set[e]
@@ -35,7 +40,36 @@ def _fotograma(r, plan, t):
     cam = director.camara_en(plan, t, estados)
     amb = director.ambiente_en(plan, t, estados)
     post = director.post_en(plan, t)
-    return r.dibujar(inst, cam, amb, post, n_sombra=len(cast) + len(chars))
+    b = r.dibujar(inst, cam, amb, post, n_sombra=len(cast) + len(chars))
+    return (b, cam, estados, post) if devolver_cam else b
+
+
+def _encuadre(plan, pl, t, cam, estados):
+    """Dónde cae la cabeza del personaje en foco (coordenadas de pantalla −1..1). None si no hay que comprobarlo."""
+    est = dict(estados)
+    if pl["tipo"] not in PLANOS_CON_CARA or pl["foco"] not in est:
+        return None
+    x, y, z = proyectar(cam, personajes.punto_cabeza(plan.reparto[pl["foco"]], est[pl["foco"]]))
+    return {"t": round(t, 2), "tipo": pl["tipo"], "foco": pl["foco"], "x": round(x, 3), "y": round(y, 3),
+            "dentro": bool(z > 0 and abs(x) <= 0.92 and abs(y) <= 0.92)}
+
+
+def comando_ffmpeg(ass, wav, mp4, refs_dir, refs, fuentes):
+    """H.264 para YouTube: 1080×1920 nativo, 60 fps, CRF 14 «slow», GOP de 2 s, 2 B-frames, BT.709 etiquetado,
+    4:2:0 con conversión de color precisa. Una rama del mismo filtro guarda en PNG (sin pérdida) los fotogramas de
+    referencia ya con subtítulos, para que el QUALITY AUDITOR mida exactamente lo que pierde la compresión."""
+    sel = "+".join("eq(n\\,%d)" % k for k in refs)
+    fc = ("[0:v]vflip,ass=%s:fontsdir=%s,split=2[a][b];"
+          "[a]scale=out_color_matrix=bt709:out_range=tv:flags=lanczos+accurate_rnd+full_chroma_int,format=yuv420p[v];"
+          "[b]select='%s'[r]" % (ass, fuentes, sel))
+    return ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "%dx%d" % (RW, RH),
+            "-r", str(FPS), "-i", "-", "-i", wav, "-filter_complex", fc,
+            "-map", "[v]", "-map", "1:a", "-c:v", "libx264", "-preset", PRESET, "-tune", "animation", "-crf", str(CRF),
+            "-refs", "4", "-bf", "2", "-g", str(2 * FPS), "-keyint_min", str(FPS), "-maxrate", "30M", "-bufsize", "60M",
+            "-profile:v", "high", "-level:v", "4.2", "-pix_fmt", "yuv420p",
+            "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv",
+            "-c:a", "aac", "-b:a", "320k", "-ar", "48000", "-shortest", "-movflags", "+faststart", mp4,
+            "-map", "[r]", "-fps_mode", "passthrough", "-f", "image2", os.path.join(refs_dir, "r%02d.png")]
 
 
 def _portada(img, texto, ruta):
@@ -76,23 +110,40 @@ def producir(h, salida, semilla=0, max_seg=None):
     tiempos["audio_y_subtitulos"] = round(time.time() - t0, 1)
     mp4 = os.path.join(salida, "%s.mp4" % h["id"])
     fuentes = recursos.carpeta_fuentes()
-    vf = "vflip,scale=%d:%d:flags=lanczos,ass=%s:fontsdir=%s" % (W, H, ass, fuentes)
-    cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "%dx%d" % (RW, RH),
-           "-r", str(FPS), "-i", "-", "-i", wav, "-vf", vf, "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-maxrate", "6M", "-bufsize", "12M",
-           "-profile:v", "high", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-shortest",
-           "-movflags", "+faststart", mp4]
-    t0 = time.time()
-    r = renderizador()
-    ff = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     n = int(round(total * FPS))
     controles = sorted(set([int(0.6 * FPS)] + [int(k * FPS) for k in np.arange(3.0, total, 3.0)] +
                            [int((plan.giro + 0.6) * FPS)]))
+    controles = [k for k in controles if k < n]
+    refs_dir = os.path.join(salida, "referencia")
+    os.makedirs(refs_dir, exist_ok=True)
+    for f in os.listdir(refs_dir):
+        os.remove(os.path.join(refs_dir, f))
+    refs = controles[1::2] + ([controles[-1]] if len(controles) % 2 else [])   # ~7 fotogramas repartidos
+    refs = sorted(set(refs))
+    cmd = comando_ffmpeg(ass, wav, mp4, refs_dir, refs, fuentes)
+    # encuadre: la mitad (y el final en las revelaciones) de cada plano
+    muestras = {}
+    for pl in plan.planos:
+        for tm in ((pl["t0"] + pl["t1"]) / 2, pl["t1"] - 0.1) if pl["tipo"] == "revelacion" else ((pl["t0"] + pl["t1"]) / 2,):
+            if tm < total:
+                muestras.setdefault(int(tm * FPS), pl)
+    encuadres, luz, efectos = [], [], set()
+    t0 = time.time()
+    r = renderizador()
+    ff = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     stills = []
     img_giro = None
     for i in range(n):
         t = i / FPS
-        b = _fotograma(r, plan, t)
+        b, cam, estados, post = _fotograma(r, plan, t, devolver_cam=True)
         ff.stdin.write(b)
+        luz.append(float(np.frombuffer(b, np.uint8)[::2999].mean()))
+        if post.get("fade", 0) > 0.005 or post.get("flash", 0) > 0.005:
+            efectos.add(i)
+        if i in muestras:
+            e = _encuadre(plan, muestras[i], t, cam, estados)
+            if e:
+                encuadres.append(e)
         if i in controles:
             im = Image.frombytes("RGB", (RW, RH), b).transpose(Image.FLIP_TOP_BOTTOM)
             ruta = os.path.join(salida, "stills", "t%05.1f.jpg" % t)
@@ -104,6 +155,13 @@ def producir(h, salida, semilla=0, max_seg=None):
     if ff.wait() != 0:
         raise RuntimeError("FFmpeg falló al montar %s" % h["id"])
     tiempos["render_y_codificacion"] = round(time.time() - t0, 1)
+    # parpadeo: saltos de brillo medio entre fotogramas seguidos que no coinciden con un corte, un destello o un apagón
+    cortes = ({int(round(p["t0"] * FPS)) for p in plan.planos} | {int(round(x * FPS)) for x in plan.flashes}
+              | {int(round(tt * FPS)) for ev in plan.apagones.values() for tt, _ in ev})
+    saltos = [abs(b - a) for k, (a, b) in enumerate(zip(luz, luz[1:]), start=1)
+              if not any(abs(k - c) <= 6 for c in cortes) and k not in efectos and k - 1 not in efectos]
+    referencias = [{"n": k, "t": round(k / FPS, 2), "png": os.path.relpath(os.path.join(refs_dir, "r%02d.png" % (j + 1)), salida)}
+                   for j, k in enumerate(refs)]
     portada = os.path.join(salida, "portada.jpg")
     _portada(img_giro or Image.open(stills[0]), h.get("portada") or h["titulo"], portada)
     informe = {
@@ -117,6 +175,9 @@ def producir(h, salida, semilla=0, max_seg=None):
         "giro": round(plan.giro, 2), "sfx": [[round(t, 2), s] for t, s in plan.sfx], "mezcla": mezcla,
         "personajes": sorted({pj for pista in plan.pistas for pj in pista}),
         "stills": [os.path.relpath(s, salida) for s in stills], "portada": "portada.jpg", "mp4": os.path.basename(mp4),
+        "referencias": referencias, "encuadres": encuadres,
+        "parpadeo": {"salto_max": round(max(saltos), 1) if saltos else 0.0, "saltos_mayores_8": sum(1 for x in saltos if x > 8)},
+        "render": {"resolucion": "%dx%d" % (RW, RH), "fps": FPS, "msaa": r.muestras},
         "tiempos_s": tiempos,
     }
     with open(os.path.join(salida, "montaje.json"), "w", encoding="utf-8") as f:

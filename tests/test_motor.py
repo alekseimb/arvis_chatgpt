@@ -123,3 +123,41 @@ def test_render_fotograma():
                   n_sombra=len(cast))
     img = np.frombuffer(b, np.uint8)
     assert img.size == 90 * 160 * 3 and img.std() > 3
+
+
+# ---------------------------------------------------------------- calidad visual (v1.2)
+def test_salida_nativa_1080p60():
+    from arvis_roblox import config
+    if not __import__("os").environ.get("ARVIS_ROBLOX_RAPIDO"):
+        assert (config.RW, config.RH, config.FPS) == (1080, 1920, 60) == (config.W, config.H, 60)
+    assert texturas.T >= 512
+
+
+def test_comando_ffmpeg_bt709():
+    from arvis_roblox import editor
+    cmd = " ".join(editor.comando_ffmpeg("s.ass", "a.wav", "o.mp4", "/tmp/r", [60, 120], "/f"))
+    for k in ("out_color_matrix=bt709", "-colorspace bt709", "-color_primaries bt709", "-color_trc bt709",
+              "-color_range tv", "-preset slow", "-bf 2", "eq(n\\,60)+eq(n\\,120)"):
+        assert k in cmd, k
+    assert "scale=1080" not in cmd           # sin reescalado: el render ya es nativo
+
+
+def test_metricas_imagen():
+    from arvis_roblox import calidad
+    rng = np.random.default_rng(1)
+    a = rng.integers(0, 255, (64, 64)).astype(np.float32)
+    assert calidad.ssim(a, a) == pytest.approx(1.0)
+    assert calidad.ssim(a, np.clip(a + rng.normal(0, 60, a.shape), 0, 255)) < 0.9
+    assert calidad.psnr(a, a) == 99.0
+    suave = np.tile(np.linspace(0, 255, 64, dtype=np.float32), (64, 1))
+    bloque = np.repeat(np.repeat(rng.integers(0, 255, (8, 8)), 8, 0), 8, 1).astype(np.float32)
+    assert calidad.bloques(bloque) > 5 * calidad.bloques(suave + rng.normal(0, 1, suave.shape))
+    assert calidad.nitidez(a) > calidad.nitidez(suave)
+
+
+def test_proyeccion_encuadre():
+    cam = {"eye": (0, 1.6, 4), "target": (0, 1.6, 0), "fov": 50}
+    x, y, z = render.proyectar(cam, (0, 1.6, 0))
+    assert abs(x) < 1e-6 and abs(y) < 1e-6 and z > 0
+    assert render.proyectar(cam, (0, 1.6, 8))[2] < 0        # detrás de la cámara
+    assert abs(render.proyectar(cam, (5, 1.6, 0))[0]) > 1   # fuera del encuadre

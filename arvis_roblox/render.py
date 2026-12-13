@@ -1,9 +1,12 @@
 """Renderizador 3D por software (OpenGL 4.5 de Mesa llvmpipe; no necesita GPU).
 
 Todo el mundo está hecho de piezas (cajas) como en los juegos de bloques. Cada pieza es una instancia:
-rotación 3×3, posición, tamaño, color, capa de textura, emisión y modo de UV. Luz: cielo/suelo + luz principal
-con sombras (mapa de sombras) + hasta 8 luces puntuales (lámparas, linternas) + niebla. Después, un pase de
-etalonaje: tonos, saturación, viñeta, grano, destello y fundido.
+rotación 3×3, posición, tamaño, color, capa de textura, emisión y modo de UV (0 escenario, 1 cara, 2 personaje).
+Luz: cielo/suelo + luz principal con sombras (mapa de 2048, PCF 3×3) + hasta 8 luces puntuales (lámparas, linternas)
++ brillo especular suave (plástico) + luz de relleno desde la cámara + luz de contorno en los personajes + niebla.
+Las aristas de cada bloque se oscurecen un poco (bisel) para que las siluetas se lean como piezas de juguete.
+Después, un pase de etalonaje: exposición, tonos ACES, nitidez fina, contraste, saturación, viñeta suave, destello,
+fundido y tramado fijo contra el bandeado (sin grano: el ruido animado ensucia la compresión).
 Funciona igual en Linux (EGL, GitHub Actions) y en macOS (CGL).
 """
 import math
@@ -22,63 +25,90 @@ uniform mat4 u_vp;
 uniform float u_tile[64];
 in vec3 in_pos; in vec3 in_nrm;
 in mat3 i_rot; in vec3 i_pos; in vec3 i_size; in vec3 i_col; in float i_layer; in float i_emis; in float i_uvm;
-out vec3 v_wpos; out vec3 v_n; out vec2 v_uv; out vec3 v_col;
-flat out float v_layer; flat out float v_emis; flat out float v_uvm;
+out vec3 v_wpos; out vec3 v_n; out vec2 v_uv; out vec3 v_col; out vec3 v_lp; out vec3 v_ln;
+flat out float v_layer; flat out float v_emis; flat out float v_uvm; flat out vec3 v_half;
 void main(){
   vec3 lp = in_pos * i_size;
   vec3 wp = i_rot * lp + i_pos;
-  v_wpos = wp; v_n = i_rot * in_nrm;
+  v_wpos = wp; v_n = i_rot * in_nrm; v_lp = lp; v_ln = in_nrm; v_half = i_size * 0.5;
   vec3 an = abs(in_nrm);
   vec2 uv;
-  if (i_uvm > 0.5) uv = vec2(in_pos.x + 0.5, 0.5 - in_pos.y);
+  if (i_uvm > 0.5 && i_uvm < 1.5) uv = vec2(in_pos.x + 0.5, 0.5 - in_pos.y);
   else if (an.x > 0.5) uv = vec2(lp.z, lp.y);
   else if (an.y > 0.5) uv = vec2(lp.x, lp.z);
   else uv = vec2(lp.x, lp.y);
   int L = int(i_layer + 0.5);
-  if (i_uvm < 0.5) uv = uv / u_tile[L];
+  if (i_uvm < 0.5 || i_uvm > 1.5) uv = uv / u_tile[L];
   v_uv = uv; v_layer = i_layer; v_col = i_col; v_emis = i_emis; v_uvm = i_uvm;
   gl_Position = u_vp * vec4(wp, 1.0);
 }
 """
 
+# modos de pieza (i_uvm): 0 escenario · 1 cara (calcomanía con transparencia) · 2 personaje
 _FS = """
 #version 330
 uniform sampler2DArray u_tex;
 uniform sampler2D u_shadow;
 uniform mat4 u_lvp;
-uniform vec3 u_cam, u_sun_dir, u_sun_col, u_sky, u_ground, u_fog_col;
+uniform vec3 u_cam, u_sun_dir, u_sun_col, u_sky, u_ground, u_fog_col, u_fill, u_rim;
 uniform float u_fog_den;
 uniform int u_nl;
 uniform vec4 u_lpos[8];
 uniform vec3 u_lcol[8];
-in vec3 v_wpos; in vec3 v_n; in vec2 v_uv; in vec3 v_col;
-flat in float v_layer; flat in float v_emis; flat in float v_uvm;
+in vec3 v_wpos; in vec3 v_n; in vec2 v_uv; in vec3 v_col; in vec3 v_lp; in vec3 v_ln;
+flat in float v_layer; flat in float v_emis; flat in float v_uvm; flat in vec3 v_half;
 out vec4 f_col;
 float sombra(vec3 wp, vec3 n){
-  vec4 lp = u_lvp * vec4(wp + n * 0.04, 1.0);
+  vec4 lp = u_lvp * vec4(wp + n * 0.025, 1.0);
   vec3 p = lp.xyz / lp.w * 0.5 + 0.5;
   if (p.x < 0.0 || p.x > 1.0 || p.y < 0.0 || p.y > 1.0 || p.z > 1.0) return 1.0;
   vec2 ts = 1.0 / vec2(textureSize(u_shadow, 0));
   float s = 0.0;
   for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++)
-    s += (p.z - 0.0015 > texture(u_shadow, p.xy + vec2(x, y) * ts).r) ? 0.0 : 1.0;
+    s += (p.z - 0.0008 > texture(u_shadow, p.xy + vec2(x, y) * ts * 1.5).r) ? 0.0 : 1.0;
   return s / 9.0;
 }
 void main(){
   vec4 tx = texture(u_tex, vec3(v_uv, v_layer));
-  if (v_uvm > 0.5 && tx.a < 0.5) discard;
-  vec3 alb = pow((v_uvm > 0.5) ? tx.rgb : v_col * tx.rgb, vec3(2.2));
-  vec3 n = normalize(v_n);
-  vec3 lit = mix(u_ground, u_sky, n.y * 0.5 + 0.5);
-  lit += u_sun_col * max(dot(n, -u_sun_dir), 0.0) * sombra(v_wpos, n);
-  for (int i = 0; i < u_nl; i++) {
-    vec3 d = u_lpos[i].xyz - v_wpos;
-    float dist = length(d);
-    float att = clamp(1.0 - dist / u_lpos[i].w, 0.0, 1.0);
-    lit += u_lcol[i] * att * att * (max(dot(n, d / max(dist, 1e-4)), 0.0) * 0.85 + 0.15);
+  bool cara = v_uvm > 0.5 && v_uvm < 1.5;
+  bool pj = v_uvm > 1.5;
+  if (cara && tx.a < 0.5) discard;
+  vec3 alb = pow(cara ? tx.rgb : v_col * tx.rgb, vec3(2.2));
+  // bisel: las aristas de cada bloque se oscurecen un poco y la silueta queda definida (sin geometría extra)
+  if (!cara && v_emis < 0.5) {
+    vec3 an = abs(v_ln);
+    vec2 q = an.x > 0.5 ? v_lp.zy : (an.y > 0.5 ? v_lp.xz : v_lp.xy);
+    vec2 h = an.x > 0.5 ? v_half.zy : (an.y > 0.5 ? v_half.xz : v_half.xy);
+    vec2 d = h - abs(q);
+    float e = min(d.x, d.y);
+    float w = clamp(min(h.x, h.y) * (pj ? 0.16 : 0.10), 0.004, pj ? 0.028 : 0.04);
+    float b = smoothstep(0.0, w, e);
+    alb *= mix(pj ? 0.62 : 0.72, 1.0, b);
   }
-  vec3 c = alb * lit * (1.0 - v_emis) + alb * v_emis * 1.6;
-  float f = 1.0 - exp(-u_fog_den * length(u_cam - v_wpos));
+  vec3 n = normalize(v_n);
+  vec3 V = normalize(u_cam - v_wpos);
+  float ks = cara ? 0.06 : (pj ? 0.30 : 0.12);
+  float sh = sombra(v_wpos, n);
+  vec3 L = -u_sun_dir;
+  vec3 lit = mix(u_ground, u_sky, n.y * 0.5 + 0.5);
+  vec3 spec = u_sun_col * pow(max(dot(n, normalize(L + V)), 0.0), 56.0) * ks * sh;
+  lit += u_sun_col * max(dot(n, L), 0.0) * sh;
+  for (int i = 0; i < u_nl; i++) {
+    vec3 dl = u_lpos[i].xyz - v_wpos;
+    float dist = length(dl);
+    vec3 l = dl / max(dist, 1e-4);
+    float att = clamp(1.0 - dist / u_lpos[i].w, 0.0, 1.0);
+    att *= att;
+    lit += u_lcol[i] * att * (max(dot(n, l), 0.0) * 0.85 + 0.15);
+    spec += u_lcol[i] * att * pow(max(dot(n, normalize(l + V)), 0.0), 40.0) * ks;
+  }
+  // luz de relleno desde la cámara (como en un plató): las caras se leen aunque sea de noche
+  float dc = length(u_cam - v_wpos);
+  lit += u_fill * (max(dot(n, V), 0.0) * 0.75 + 0.25) * clamp(1.0 - dc / 8.0, 0.0, 1.0);
+  vec3 c = alb * lit * (1.0 - v_emis) + alb * v_emis * 1.6 + spec;
+  // luz de contorno en los personajes: los separa del fondo
+  if (pj || cara) c += u_rim * pow(1.0 - max(dot(n, V), 0.0), 4.0) * 0.35;
+  float f = 1.0 - exp(-u_fog_den * dc);
   f_col = vec4(mix(c, u_fog_col, clamp(f, 0.0, 1.0)), 1.0);
 }
 """
@@ -100,20 +130,36 @@ void main(){ v_uv = in_xy * 0.5 + 0.5; gl_Position = vec4(in_xy, 0.0, 1.0); }
 _FS_POST = """
 #version 330
 uniform sampler2D u_img;
-uniform float u_time, u_vig, u_sat, u_flash, u_fade, u_grain, u_exp;
+uniform float u_time, u_vig, u_sat, u_flash, u_fade, u_grain, u_exp, u_sharp, u_contrast;
 uniform vec3 u_lift, u_gain;
 in vec2 v_uv; out vec4 f_col;
+vec3 tono(vec3 x){
+  x *= u_exp;
+  x = (x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14);       // ACES (aprox.)
+  return pow(clamp(x, 0.0, 1.0), vec3(1.0 / 2.2));
+}
 void main(){
-  vec3 c = texture(u_img, v_uv).rgb * u_exp;
-  c = (c * (2.51 * c + 0.03)) / (c * (2.43 * c + 0.59) + 0.14);
-  c = pow(clamp(c, 0.0, 1.0), vec3(1.0 / 2.2));
-  float l = dot(c, vec3(0.299, 0.587, 0.114));
+  vec2 px = 1.0 / vec2(textureSize(u_img, 0));
+  vec3 c = tono(texture(u_img, v_uv).rgb);
+  if (u_sharp > 0.0) {   // nitidez fina (máscara de enfoque de 5 puntos)
+    vec3 nb = tono(texture(u_img, v_uv + vec2(px.x, 0.0)).rgb) + tono(texture(u_img, v_uv - vec2(px.x, 0.0)).rgb)
+             + tono(texture(u_img, v_uv + vec2(0.0, px.y)).rgb) + tono(texture(u_img, v_uv - vec2(0.0, px.y)).rgb);
+    c = clamp(c + (c - nb * 0.25) * u_sharp, 0.0, 1.0);
+  }
+  c = (c - 0.5) * u_contrast + 0.5;
+  float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
   c = mix(vec3(l), c, u_sat) * u_gain + u_lift;
   vec2 q = v_uv - 0.5;
   c *= 1.0 - u_vig * dot(q * vec2(1.0, 0.7), q * vec2(1.0, 0.7)) * 2.6;
-  float g = fract(sin(dot(v_uv * 913.7 + floor(u_time * 8.0) * 7.31, vec2(12.9898, 78.233))) * 43758.5453);
-  c += (g - 0.5) * u_grain;
+  if (u_grain > 0.0) {
+    float g = fract(sin(dot(v_uv * 913.7 + floor(u_time * 8.0) * 7.31, vec2(12.9898, 78.233))) * 43758.5453);
+    c += (g - 0.5) * u_grain;
+  }
   c = mix(c, vec3(1.0), u_flash) * (1.0 - u_fade);
+  // tramado ordenado fijo de 1/255: evita el bandeado de los degradados oscuros sin añadir ruido que se mueva
+  ivec2 p = ivec2(gl_FragCoord.xy) % 4;
+  int b[16] = int[16](0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5);
+  c += (float(b[p.y * 4 + p.x]) / 16.0 - 0.47) / 255.0;
   f_col = vec4(clamp(c, 0.0, 1.0), 1.0);
 }
 """
@@ -174,7 +220,7 @@ def _gl(m):
 
 
 class Renderizador:
-    def __init__(self, ancho=RW, alto=RH, muestras=MSAA, sombra=1024):
+    def __init__(self, ancho=RW, alto=RH, muestras=MSAA, sombra=2048):
         import moderngl
         backend = "egl" if sys.platform.startswith("linux") else None
         self.ctx = moderngl.create_standalone_context(backend=backend) if backend else moderngl.create_standalone_context()
@@ -205,7 +251,7 @@ class Renderizador:
         self.sombra_tex.compare_func = ""
         self.sombra_tex.repeat_x = self.sombra_tex.repeat_y = False
         self.fbo_s = ctx.framebuffer(depth_attachment=self.sombra_tex)
-        m = min(muestras, ctx.max_samples)
+        m = self.muestras = min(muestras, ctx.max_samples)
         self.fbo_ms = ctx.framebuffer(color_attachments=[ctx.renderbuffer((ancho, alto), 4, samples=m, dtype="f2")],
                                       depth_attachment=ctx.depth_renderbuffer((ancho, alto), samples=m))
         self.img = ctx.texture((ancho, alto), 4, dtype="f2")
@@ -250,6 +296,8 @@ class Renderizador:
         p["u_ground"].value = tuple(amb["suelo"])
         p["u_fog_col"].value = tuple(fc)
         p["u_fog_den"].value = float(amb.get("niebla", 0.0))
+        p["u_fill"].value = tuple(amb.get("relleno", (0.10, 0.10, 0.11)))
+        p["u_rim"].value = tuple(amb.get("contorno", (0.30, 0.34, 0.42)))
         luces = amb.get("luces", [])[:8]
         p["u_nl"].value = len(luces)
         lp = np.zeros((8, 4), "f4")
@@ -269,13 +317,22 @@ class Renderizador:
         self.img.use(0)
         q = self.prog_p
         q["u_img"].value = 0
-        for k, d in (("u_time", 0.0), ("u_vig", 0.6), ("u_sat", 1.0), ("u_flash", 0.0), ("u_fade", 0.0),
-                     ("u_grain", 0.012), ("u_exp", 1.0)):
+        for k, d in (("u_time", 0.0), ("u_vig", 0.35), ("u_sat", 1.12), ("u_flash", 0.0), ("u_fade", 0.0),
+                     ("u_grain", 0.0), ("u_exp", 1.1), ("u_sharp", 0.35), ("u_contrast", 1.04)):
             q[k].value = float(post.get(k[2:], d))
         q["u_lift"].value = tuple(post.get("lift", (0, 0, 0)))
         q["u_gain"].value = tuple(post.get("gain", (1, 1, 1)))
         self.vao_p.render(moderngl.TRIANGLE_STRIP)
         return self.fbo_out.read(components=3)
+
+
+def proyectar(cam, punto, aspecto=RW / RH):
+    """Coordenadas de pantalla (-1..1) de un punto del mundo con la cámara dada; z > 0 si está delante."""
+    m = perspectiva(cam.get("fov", 50), aspecto) @ mira(cam["eye"], cam["target"], roll=cam.get("roll", 0.0))
+    v = m @ np.array([punto[0], punto[1], punto[2], 1.0])
+    if v[3] <= 1e-6:
+        return (9.0, 9.0, -1.0)
+    return (float(v[0] / v[3]), float(v[1] / v[3]), float(v[3]))
 
 
 # ---------------------------------------------------------------- piezas
@@ -289,7 +346,7 @@ def rot_ypr(yaw=0.0, pitch=0.0, roll=0.0):
 
 
 def pieza(pos, tam, color, mat="liso", rot=None, emision=0.0, uv=0.0):
-    """Una fila de instancia. color en 0–255 (sRGB) o 0–1."""
+    """Una fila de instancia. color en 0–255 (sRGB) o 0–1. uv: 0 escenario, 1 cara, 2 personaje."""
     col = np.asarray(color, float)
     if col.max() > 1.0:
         col = col / 255.0

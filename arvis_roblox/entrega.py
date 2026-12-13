@@ -28,17 +28,24 @@ def paquete(fecha, resultados, carpeta):
         shutil.copy2(os.path.join(trabajo, inf["mp4"]), mp4)
         shutil.copy2(os.path.join(trabajo, inf["portada"]), jpg)
         d = dic["desglose"]
+        m, it = dic["medidas"], dic.get("imagen_tecnica") or {}
+        imagen = "%dx%d · %g fps · H.264 %.1f Mbps · %s" % (m["ancho"], m["alto"], m["fps"], m.get("mbps_video", 0),
+                                                         "BT.709" if m.get("color", [None])[0] == "bt709" else "color sin etiquetar")
+        if it:
+            imagen += " · SSIM %.4f · PSNR %.1f dB · nitidez conservada %d %%" % (it["ssim_min"], it["psnr_min"],
+                                                                               round(100 * it["nitidez_ratio_min"]))
         md += ["## %s · %s" % (franja, h["titulo"]), "",
                "- **Archivo:** %s (%.1f s, %.1f MB)" % (os.path.basename(mp4), dic["medidas"]["duracion"], dic["medidas"]["mb"]),
                "- **Nota:** %.1f / 100 · gancho %.1f · originalidad %.1f · narrativa %.1f · visual %.1f · sincronización %.1f · retención %.1f · final %.1f"
                % (dic["nota"], d["gancho"], d["originalidad"], d["narrativa"], d["visual"], d["sincronizacion"], d["retencion"], d["final"]),
+               "- **Imagen:** " + imagen,
                "- **Género:** %s · **Personajes:** %s" % (h["genero"], ", ".join(h["personajes"])),
                "- **Avisos:** %s" % ("; ".join(dic["avisos"]) if dic["avisos"] else "ninguno"), "",
                "**Título**", "", "```", h["titulo"], "```", "",
                "**Descripción**", "", "```", descripcion(h), "```", ""]
         datos.append({"franja": franja, "id": h["id"], "titulo": h["titulo"], "archivo": os.path.basename(mp4),
                       "portada": os.path.basename(jpg), "nota": dic["nota"], "desglose": d, "sha256": dic["sha256"],
-                      "descripcion": descripcion(h), "avisos": dic["avisos"]})
+                      "descripcion": descripcion(h), "avisos": dic["avisos"], "imagen": imagen})
     md += ["---", "Al subir: vídeo vertical (Short), «No es contenido para niños» solo si lo decides tú, y la "
            "etiqueta de contenido alterado o sintético no hace falta (animación claramente no realista)."]
     with open(os.path.join(carpeta, "entrega.md"), "w", encoding="utf-8") as f:

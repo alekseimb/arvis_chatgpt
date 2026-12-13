@@ -8,7 +8,7 @@ import math
 
 import numpy as np
 
-T = 256
+T = 512
 _RNG = np.random.default_rng(1307)
 
 # nombre: metros del mundo que ocupa una repetición de la textura
@@ -16,6 +16,7 @@ MATERIALES = {
     "liso": 2.0, "madera": 2.0, "baldosa": 1.2, "ladrillo": 1.6, "cesped": 2.5, "hormigon": 3.0,
     "moqueta": 2.0, "papel": 1.5, "metal": 1.0, "tierra": 3.0, "tela": 1.0, "hojas": 1.5,
     "asfalto": 4.0, "pizarra": 2.0, "ventana": 1.0, "taquilla": 1.0, "corteza": 1.0, "azulejo": 0.8,
+    "plastico": 2.0, "pelo": 0.6, "vaquero": 0.5,
 }
 EXPRESIONES = ["neutral", "feliz", "habla", "miedo", "enfado", "sospecha", "sorpresa", "cerrados", "triste", "malvado"]
 ESTILOS_CARA = ["redondos", "pestanas", "serios", "brillo"]
@@ -81,8 +82,19 @@ def _material(nombre, k):
         if nombre == "asfalto":
             v = v * 0.9 + 0.08 * (_RNG.random((T, T)) > 0.97)
         return _gris(v)
-    if nombre in ("moqueta", "tela"):
+    if nombre == "moqueta":
         return _gris(0.82 + 0.16 * _RNG.random((T, T)) * 0.6 + 0.06 * r)
+    if nombre == "tela":       # trama suave (sin ruido de píxel: no parpadea en movimiento ni gasta bits)
+        trama = 0.5 + 0.5 * np.sin(x * np.pi * 40) * np.sin(y * np.pi * 40)
+        return _gris(0.95 + 0.015 * trama + 0.03 * r)
+    if nombre == "plastico":   # el plástico liso de los juguetes de bloques: casi uniforme
+        return _gris(0.97 + 0.03 * _ruido(escala=2, octavas=2, semilla=k))
+    if nombre == "pelo":       # mechones verticales suaves
+        v = 0.86 + 0.08 * np.sin(x * np.pi * 18 + 2.5 * _ruido(escala=3, octavas=2, semilla=k)) + 0.04 * r
+        return _gris(v)
+    if nombre == "vaquero":    # sarga diagonal fina
+        v = 0.88 + 0.06 * np.sin((x + y) * np.pi * 48) + 0.04 * r
+        return _gris(v)
     if nombre == "papel":
         v = 0.88 + 0.06 * np.sin(x * math.pi * 12) ** 8 + 0.05 * r
         return _gris(v)
@@ -110,6 +122,7 @@ def _cara(estilo, expr):
     import cairocffi as cairo
     s = cairo.ImageSurface(cairo.FORMAT_ARGB32, T, T)
     c = cairo.Context(s)
+    c.scale(T / 256.0, T / 256.0)          # dibujo vectorial: a 512 px los ojos y la boca salen nítidos
     c.set_line_cap(cairo.LINE_CAP_ROUND)
     negro = (0.08, 0.07, 0.07)
     ojo_y, sep = 108, 52

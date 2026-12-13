@@ -19,6 +19,12 @@ borrador privado de *Releases* para que Aleksei los revise y los suba a mano.
 Todo se renderiza en 3D por software (OpenGL de Mesa, sin GPU) con un motor propio de piezas: estética de juego de
 bloques **sin usar Roblox, sus avatares ni su logotipo**. Por eso los títulos y descripciones no mencionan Roblox.
 
+Imagen (v1.2, 13/12/2026): render nativo **1080×1920 a 60 fps** (sin reescalar), antialiasing MSAA 4×, texturas de
+512 px, sombras de 2048, bisel en las aristas, luz de relleno y de contorno, H.264 CRF 14 «slow» con color BT.709
+etiquetado. Antes de entregar, el QUALITY AUDITOR compara el MP4 con fotogramas renderizados sin pérdida (SSIM, PSNR,
+nitidez, bloques) y comprueba que la cara del personaje en foco está dentro del encuadre. Detalle y comparación
+antes/después en [`docs/MEJORAS_VISUALES.md`](docs/MEJORAS_VISUALES.md).
+
 ## Cada día
 
 El flujo `.github/workflows/produccion-diaria.yml` se lanza a las 20:11, 23:37 y 04:23 (Madrid). La primera ejecución
@@ -40,6 +46,7 @@ python -m arvis_roblox.produccion historia RB-0001 # monta un vídeo suelto y lo
 python -m arvis_roblox.produccion historia RB-0001 --previa   # hoja con un fotograma por plano (segundos)
 python -m arvis_roblox.produccion dia --fecha 2026-12-14
 python -m pytest -q tests
+python herramientas/comparar_versiones.py viejo.mp4 nuevo.mp4 comparacion/   # antes/después lado a lado
 ```
 
 ## Añadir historias
@@ -51,7 +58,9 @@ Pide a ARVIS en el chat del Proyecto: «escribe 21 historias nuevas para ROBLOX�
 
 - Personajes, escenarios, texturas, caras, animación, música y efectos: creados por código en este repositorio.
 - Voces: Kokoro-82M (Apache-2.0), en local. Tipografía: Lilita One (SIL Open Font License 1.1).
-- Sin vídeo generado de pago ni recursos de terceros. Krea no se usa: su plan gratuito no da licencia comercial.
+- Sin vídeo generado de pago ni recursos de terceros. Krea no se usa (ni para generar ni para reescalar): su plan
+  gratuito no da licencia comercial y reescalar con IA gastaría créditos y puede inventar detalles; como los vídeos
+  salen de nuestro motor, se vuelven a renderizar a la resolución final, que es mejor. Ver `docs/MEJORAS_VISUALES.md`.
 
 ## Requisitos (los instala el flujo)
 
