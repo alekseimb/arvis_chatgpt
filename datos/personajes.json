@@ -1,0 +1,45 @@
+{
+  "_nota": "Reparto fijo de ARVIS ROBLOX 4.0. Personajes originales hechos de bloques (no son avatares de Roblox). Colores en RGB 0-255. La voz usa Kokoro-82M (Apache-2.0): mezcla de estilos, velocidad y semitonos.",
+  "leo": {
+    "nombre": "Leo", "rol": "chico curioso que siempre investiga", "escala": 1.0,
+    "piel": [242, 200, 160], "camiseta": [44, 112, 214], "pantalon": [46, 58, 92], "zapatos": [235, 235, 235],
+    "pelo": {"estilo": "corto", "color": [96, 62, 38]}, "accesorios": ["gorra"], "color_accesorio": [214, 48, 48],
+    "cara": "redondos", "voz": {"mezcla": {"em_alex": 1.0}, "velocidad": 1.14, "tono": 2.0}, "color_texto": "#FFD84D"
+  },
+  "mia": {
+    "nombre": "Mía", "rol": "amiga valiente, no se asusta fácil", "escala": 0.97,
+    "piel": [214, 160, 120], "camiseta": [142, 68, 200], "pantalon": [34, 34, 40], "zapatos": [220, 60, 90],
+    "pelo": {"estilo": "coleta", "color": [30, 24, 22]}, "accesorios": [],
+    "cara": "pestanas", "voz": {"mezcla": {"ef_dora": 1.0}, "velocidad": 1.10, "tono": 1.0}, "color_texto": "#E58CFF"
+  },
+  "dani": {
+    "nombre": "Dani", "rol": "mejor amigo de Leo, miedoso y gracioso", "escala": 0.95,
+    "piel": [250, 214, 180], "camiseta": [58, 168, 92], "pantalon": [70, 70, 78], "zapatos": [40, 40, 44],
+    "pelo": {"estilo": "rizado", "color": [226, 182, 92]}, "accesorios": ["gafas", "mochila"], "color_accesorio": [40, 40, 48],
+    "cara": "redondos", "voz": {"mezcla": {"em_santa": 1.0}, "velocidad": 1.12, "tono": 3.0}, "color_texto": "#7CFF8A"
+  },
+  "sofi": {
+    "nombre": "Sofi", "rol": "la chica nueva, callada y misteriosa", "escala": 0.98,
+    "piel": [236, 214, 200], "camiseta": [58, 60, 72], "pantalon": [28, 30, 36], "zapatos": [20, 20, 22],
+    "pelo": {"estilo": "largo", "color": [214, 216, 226]}, "accesorios": ["capucha"], "color_accesorio": [58, 60, 72],
+    "cara": "pestanas", "voz": {"mezcla": {"ef_dora": 1.0}, "velocidad": 1.0, "tono": -1.5}, "color_texto": "#9FE6FF"
+  },
+  "ruiz": {
+    "nombre": "Señor Ruiz", "rol": "conserje del colegio, sabe más de lo que dice", "escala": 1.1,
+    "piel": [228, 182, 146], "camiseta": [44, 62, 96], "pantalon": [44, 62, 96], "zapatos": [30, 28, 26],
+    "pelo": {"estilo": "corto", "color": [190, 190, 196]}, "accesorios": ["bigote"], "color_accesorio": [190, 190, 196],
+    "cara": "serios", "voz": {"mezcla": {"em_santa": 1.0}, "velocidad": 0.98, "tono": -1.5}, "color_texto": "#FFB067"
+  },
+  "carla": {
+    "nombre": "Carla", "rol": "hermana mayor de Leo, siempre con el móvil", "escala": 1.04,
+    "piel": [232, 186, 150], "camiseta": [240, 196, 40], "pantalon": [60, 90, 140], "zapatos": [255, 255, 255],
+    "pelo": {"estilo": "largo", "color": [120, 70, 40]}, "accesorios": ["auriculares"], "color_accesorio": [240, 240, 245],
+    "cara": "pestanas", "voz": {"mezcla": {"ef_dora": 1.0}, "velocidad": 1.16, "tono": 2.5}, "color_texto": "#FF9EC4"
+  },
+  "sombra": {
+    "nombre": "La Sombra", "rol": "figura sin rostro que aparece de noche", "escala": 1.18,
+    "piel": [14, 14, 18], "camiseta": [10, 10, 14], "pantalon": [10, 10, 14], "zapatos": [8, 8, 10],
+    "pelo": {"estilo": "calvo", "color": [10, 10, 14]}, "accesorios": [],
+    "cara": "brillo", "voz": {"mezcla": {"em_santa": 1.0}, "velocidad": 0.92, "tono": -5.0, "efecto": "eco"}, "color_texto": "#FF4D4D"
+  }
+}

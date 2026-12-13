@@ -1,0 +1,130 @@
+{
+ "id": "RB-0004",
+ "titulo": "Nunca sigas una luz en el bosque",
+ "genero": "terror",
+ "portada": "No sigas esa luz",
+ "personajes": [
+  "mia",
+  "dani",
+  "sombra"
+ ],
+ "escenas": [
+  {
+   "escenario": "bosque",
+   "variante": "noche",
+   "posiciones": {
+    "mia": "camino",
+    "dani": "claro"
+   },
+   "beats": [
+    {
+     "voz": "narrador",
+     "texto": "Mía y Dani se perdieron en el bosque justo al anochecer.",
+     "foco": "mia",
+     "accion": {
+      "mia": "mira",
+      "dani": "tiembla"
+     },
+     "sfx": "viento"
+    },
+    {
+     "voz": "dani",
+     "texto": "Mía, ¿has visto eso? Hay luz en esa cabaña.",
+     "emocion": "miedo",
+     "accion": {
+      "dani": "senala"
+     }
+    },
+    {
+     "voz": "mia",
+     "texto": "Perfecto. Allí podremos pedir ayuda.",
+     "emocion": "feliz",
+     "mover": {
+      "mia": "cabana"
+     }
+    },
+    {
+     "voz": "narrador",
+     "texto": "Pero cuanto más se acercaban, más lejos parecía la cabaña.",
+     "luz": "parpadeo",
+     "foco": "dani",
+     "mover": {
+      "dani": "centro"
+     }
+    },
+    {
+     "voz": "dani",
+     "texto": "Llevamos diez minutos andando y no llegamos nunca.",
+     "emocion": "miedo"
+    },
+    {
+     "voz": "narrador",
+     "texto": "Entonces, la luz de la ventana se apagó.",
+     "luz": "apagon",
+     "foco": "mia",
+     "emocion": "miedo"
+    },
+    {
+     "voz": "narrador",
+     "texto": "Y alguien susurró justo detrás de ellos.",
+     "aparece": [
+      "sombra@arboles"
+     ],
+     "foco": "sombra",
+     "giro": true,
+     "sfx": "susurro",
+     "reaccion": {
+      "mia": "miedo",
+      "dani": "miedo"
+     },
+     "accion": {
+      "dani": "asustado"
+     }
+    },
+    {
+     "voz": "sombra",
+     "texto": "Esa luz la enciendo yo. Para que vengáis.",
+     "emocion": "malvado",
+     "accion": {
+      "sombra": "habla"
+     }
+    },
+    {
+     "voz": "mia",
+     "texto": "¡Dani, corre!",
+     "emocion": "miedo",
+     "accion": {
+      "mia": "corre",
+      "dani": "corre"
+     },
+     "mover": {
+      "mia": "entrada",
+      "dani": "camino_lejos"
+     },
+     "sfx": "pasos"
+    },
+    {
+     "voz": "narrador",
+     "texto": "Escaparon sin mirar atrás. Desde entonces, nunca siguen una luz en el bosque. ¿Y tú?"
+    }
+   ]
+  }
+ ],
+ "seo": {
+  "descripcion": "Una cabaña con la luz encendida en mitad del bosque. Cuanto más se acercaban, más lejos estaba.",
+  "hashtags": [
+   "#historias",
+   "#terror",
+   "#bosque",
+   "#animacion",
+   "#shorts"
+  ]
+ },
+ "editorial": {
+  "gancho": 8,
+  "originalidad": 7,
+  "narrativa": 8,
+  "final": 8,
+  "autor": "ARVIS (Claude) 13/12/2026"
+ }
+}

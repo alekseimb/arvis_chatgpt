@@ -1,0 +1,123 @@
+{
+ "id": "RB-0006",
+ "titulo": "El cuarto secreto de mi hermana",
+ "genero": "secreto",
+ "portada": "¿Qué hace en el sótano?",
+ "personajes": [
+  "leo",
+  "carla"
+ ],
+ "escenas": [
+  {
+   "escenario": "salon",
+   "variante": "noche",
+   "posiciones": {
+    "leo": "sofa",
+    "carla": "puerta"
+   },
+   "beats": [
+    {
+     "voz": "narrador",
+     "texto": "Cada noche, Carla bajaba al sótano y volvía con las manos manchadas.",
+     "foco": "carla",
+     "accion": {
+      "carla": "mira"
+     }
+    },
+    {
+     "voz": "leo",
+     "texto": "¿Qué haces ahí abajo todas las noches?",
+     "emocion": "sospecha"
+    },
+    {
+     "voz": "carla",
+     "texto": "Nada. Y ni se te ocurra bajar.",
+     "emocion": "enfado",
+     "accion": {
+      "carla": "brazos_cruzados"
+     }
+    },
+    {
+     "voz": "narrador",
+     "texto": "Por supuesto, Leo bajó.",
+     "foco": "leo",
+     "emocion": "sospecha"
+    }
+   ]
+  },
+  {
+   "escenario": "sotano",
+   "variante": "apagon",
+   "posiciones": {
+    "leo": "escalera"
+   },
+   "beats": [
+    {
+     "voz": "narrador",
+     "texto": "Entre las cajas había una puerta pequeña que nunca había visto.",
+     "luz": "linterna",
+     "mover": {
+      "leo": "cajas"
+     },
+     "sfx": "chirrido"
+    },
+    {
+     "voz": "leo",
+     "texto": "¿Una puerta en la pared? ¿Desde cuándo está aquí?",
+     "emocion": "sorpresa"
+    },
+    {
+     "voz": "narrador",
+     "texto": "Dentro había un cuarto lleno de dibujos. Y todos eran de Leo.",
+     "giro": true,
+     "sfx": "latido",
+     "foco": "leo",
+     "emocion": "miedo",
+     "accion": {
+      "leo": "tiembla"
+     }
+    },
+    {
+     "voz": "carla",
+     "texto": "No tenías que verlo todavía. Es tu regalo: un cómic de tu vida.",
+     "aparece": [
+      "carla@escalera"
+     ],
+     "emocion": "triste"
+    },
+    {
+     "voz": "leo",
+     "texto": "¿Llevas meses dibujándome en secreto?",
+     "emocion": "sorpresa"
+    },
+    {
+     "voz": "carla",
+     "texto": "Todas las noches. Por eso tenía las manos de tinta.",
+     "emocion": "feliz"
+    },
+    {
+     "voz": "narrador",
+     "texto": "Algunos secretos dan miedo. Otros son el mejor regalo. ¿Cuál prefieres tú?",
+     "plano": "dos"
+    }
+   ]
+  }
+ ],
+ "seo": {
+  "descripcion": "Carla baja al sótano cada noche y vuelve con las manos manchadas. Leo decide averiguar por qué.",
+  "hashtags": [
+   "#historias",
+   "#secretos",
+   "#hermanos",
+   "#animacion",
+   "#shorts"
+  ]
+ },
+ "editorial": {
+  "gancho": 8,
+  "originalidad": 8,
+  "narrativa": 8,
+  "final": 8,
+  "autor": "ARVIS (Claude) 13/12/2026"
+ }
+}

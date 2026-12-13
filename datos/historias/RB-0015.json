@@ -1,0 +1,115 @@
+{
+ "id": "RB-0015",
+ "titulo": "La noche número cien",
+ "genero": "misterio",
+ "portada": "¿Cuántas veces?",
+ "personajes": [
+  "leo",
+  "sofi"
+ ],
+ "escenas": [
+  {
+   "escenario": "parque",
+   "variante": "noche",
+   "posiciones": {
+    "leo": "camino_lejos",
+    "sofi": "columpio"
+   },
+   "beats": [
+    {
+     "voz": "narrador",
+     "texto": "Todas las noches, a las doce, el columpio del parque se mueve solo.",
+     "foco": "leo",
+     "sfx": "chirrido",
+     "accion": {
+      "leo": "mira"
+     }
+    },
+    {
+     "voz": "leo",
+     "texto": "Hoy lo grabo y me hago famoso.",
+     "emocion": "feliz",
+     "accion": {
+      "leo": "senala"
+     },
+     "mover": {
+      "leo": "camino"
+     }
+    },
+    {
+     "voz": "narrador",
+     "texto": "Pero cuando llegó, ya había alguien allí. Sofi.",
+     "foco": "sofi"
+    },
+    {
+     "voz": "sofi",
+     "texto": "Llegas tarde. Llevo una hora esperando.",
+     "emocion": "neutral"
+    },
+    {
+     "voz": "leo",
+     "texto": "¿Esperando a quién?",
+     "emocion": "sospecha",
+     "mover": {
+      "leo": "centro"
+     }
+    },
+    {
+     "voz": "sofi",
+     "texto": "A ti. Siempre vienes a las doce y siempre preguntas lo mismo.",
+     "emocion": "triste"
+    },
+    {
+     "voz": "narrador",
+     "texto": "Leo miró su móvil. Tenía cien vídeos de esa misma noche. Grabados por él.",
+     "giro": true,
+     "sfx": "latido",
+     "foco": "leo",
+     "emocion": "sorpresa"
+    },
+    {
+     "voz": "leo",
+     "texto": "¿Cuántas veces he vivido esta noche?",
+     "emocion": "miedo"
+    },
+    {
+     "voz": "sofi",
+     "texto": "Esta es la número cien. Y hoy puedes romper el bucle.",
+     "emocion": "neutral"
+    },
+    {
+     "voz": "leo",
+     "texto": "¿Cómo?",
+     "emocion": "sorpresa"
+    },
+    {
+     "voz": "sofi",
+     "texto": "No preguntes lo mismo. Pregunta algo nuevo.",
+     "emocion": "feliz"
+    },
+    {
+     "voz": "narrador",
+     "texto": "Leo se quedó callado. ¿Qué pregunta harías tú para salir del bucle?",
+     "plano": "dos"
+    }
+   ]
+  }
+ ],
+ "seo": {
+  "descripcion": "Un columpio que se mueve solo, una chica que espera y cien vídeos de la misma noche.",
+  "hashtags": [
+   "#historias",
+   "#misterio",
+   "#bucle",
+   "#animacion",
+   "#shorts"
+  ]
+ },
+ "editorial": {
+  "gancho": 8,
+  "originalidad": 9,
+  "narrativa": 8,
+  "final": 8,
+  "autor": "ARVIS (Claude) 13/12/2026"
+ }
+}

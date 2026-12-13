@@ -1,0 +1,118 @@
+{
+ "id": "RB-0007",
+ "titulo": "El móvil que sabía el futuro",
+ "genero": "inesperado",
+ "portada": "Este móvil sabe demasiado",
+ "personajes": [
+  "dani",
+  "mia"
+ ],
+ "escenas": [
+  {
+   "escenario": "parque",
+   "variante": "tarde",
+   "posiciones": {
+    "dani": "banco",
+    "mia": "camino"
+   },
+   "beats": [
+    {
+     "voz": "narrador",
+     "texto": "Dani encontró un móvil en un banco. La pantalla decía: no te sientes.",
+     "foco": "dani",
+     "sfx": "notificacion",
+     "emocion": "sospecha",
+     "accion": {
+      "dani": "mira"
+     }
+    },
+    {
+     "voz": "dani",
+     "texto": "¿Cómo que no me siente? ¿Quién escribe esto?",
+     "emocion": "sospecha"
+    },
+    {
+     "voz": "narrador",
+     "texto": "Un segundo después, el banco se partió por la mitad.",
+     "sfx": "golpe",
+     "foco": "dani",
+     "emocion": "sorpresa",
+     "accion": {
+      "dani": "asustado"
+     }
+    },
+    {
+     "voz": "mia",
+     "texto": "¡Dani! ¿Estás bien? ¿Qué ha pasado?",
+     "emocion": "sorpresa",
+     "mover": {
+      "mia": "centro"
+     }
+    },
+    {
+     "voz": "dani",
+     "texto": "Este móvil sabe lo que va a pasar.",
+     "emocion": "miedo",
+     "accion": {
+      "dani": "senala"
+     }
+    },
+    {
+     "voz": "narrador",
+     "texto": "Llegó otro mensaje: Mía va a decir una mentira ahora mismo.",
+     "sfx": "notificacion",
+     "foco": "mia"
+    },
+    {
+     "voz": "mia",
+     "texto": "Yo nunca miento. Bueno, casi nunca.",
+     "emocion": "sospecha"
+    },
+    {
+     "voz": "narrador",
+     "texto": "Entonces Dani vio el nombre del dueño del móvil: Mía.",
+     "giro": true,
+     "sfx": "latido",
+     "foco": "dani",
+     "emocion": "sorpresa"
+    },
+    {
+     "voz": "mia",
+     "texto": "Vale, me has pillado. Eran mensajes programados. Una broma.",
+     "emocion": "feliz",
+     "accion": {
+      "mia": "rie"
+     }
+    },
+    {
+     "voz": "dani",
+     "texto": "¿Y el banco? ¿También lo programaste?",
+     "emocion": "sospecha"
+    },
+    {
+     "voz": "narrador",
+     "texto": "Mía no contestó. Porque el banco… no lo había roto ella.",
+     "plano": "dos",
+     "sfx": "chirrido"
+    }
+   ]
+  }
+ ],
+ "seo": {
+  "descripcion": "Un móvil abandonado empieza a adivinar el futuro. Pero el dueño del móvil esconde algo.",
+  "hashtags": [
+   "#historias",
+   "#giro",
+   "#misterio",
+   "#animacion",
+   "#shorts"
+  ]
+ },
+ "editorial": {
+  "gancho": 9,
+  "originalidad": 8,
+  "narrativa": 8,
+  "final": 9,
+  "autor": "ARVIS (Claude) 13/12/2026"
+ }
+}

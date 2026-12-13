@@ -1,0 +1,106 @@
+{
+ "id": "RB-0011",
+ "titulo": "La traición de la delegada",
+ "genero": "traicion",
+ "portada": "¿Quién publicó su diario?",
+ "personajes": [
+  "mia",
+  "dani",
+  "sofi"
+ ],
+ "escenas": [
+  {
+   "escenario": "pasillo",
+   "variante": "dia",
+   "posiciones": {
+    "mia": "medio",
+    "dani": "taquilla",
+    "sofi": "esquina"
+   },
+   "beats": [
+    {
+     "voz": "narrador",
+     "texto": "Mía iba a ganar las elecciones de delegada. Hasta que alguien publicó su diario.",
+     "foco": "mia",
+     "emocion": "triste"
+    },
+    {
+     "voz": "mia",
+     "texto": "Solo Dani sabía dónde lo escondía.",
+     "emocion": "enfado",
+     "accion": {
+      "mia": "senala"
+     }
+    },
+    {
+     "voz": "dani",
+     "texto": "¿Yo? Mía, soy tu jefe de campaña.",
+     "emocion": "sorpresa"
+    },
+    {
+     "voz": "narrador",
+     "texto": "Todo el pasillo se reía de las páginas pegadas en las taquillas.",
+     "sfx": "risa_lejana",
+     "foco": "mia",
+     "emocion": "triste"
+    },
+    {
+     "voz": "sofi",
+     "texto": "Yo vi quién las pegó. Fue alguien de tu propio equipo.",
+     "emocion": "sospecha",
+     "mover": {
+      "sofi": "centro"
+     }
+    },
+    {
+     "voz": "mia",
+     "texto": "¿De mi equipo? Solo somos Dani y yo.",
+     "emocion": "sospecha"
+    },
+    {
+     "voz": "narrador",
+     "texto": "Sofi les enseñó la grabación de la cámara del pasillo. Quien pegaba las páginas era la propia Mía.",
+     "giro": true,
+     "sfx": "latido",
+     "foco": "mia",
+     "emocion": "sorpresa",
+     "reaccion": {
+      "dani": "sorpresa"
+     }
+    },
+    {
+     "voz": "mia",
+     "texto": "Vale, fui yo. La gente vota a quien da pena.",
+     "emocion": "triste"
+    },
+    {
+     "voz": "dani",
+     "texto": "Y para eso me hiciste quedar como un traidor.",
+     "emocion": "enfado"
+    },
+    {
+     "voz": "narrador",
+     "texto": "Mía no ganó las elecciones. Pero perdió algo más importante. ¿Sabes qué?",
+     "plano": "dos"
+    }
+   ]
+  }
+ ],
+ "seo": {
+  "descripcion": "El diario de Mía aparece pegado por todo el colegio. Todos culpan a su mejor amigo. La verdad es peor.",
+  "hashtags": [
+   "#historias",
+   "#traicion",
+   "#colegio",
+   "#animacion",
+   "#shorts"
+  ]
+ },
+ "editorial": {
+  "gancho": 8,
+  "originalidad": 8,
+  "narrativa": 8,
+  "final": 8,
+  "autor": "ARVIS (Claude) 13/12/2026"
+ }
+}

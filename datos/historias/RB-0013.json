@@ -1,0 +1,109 @@
+{
+ "id": "RB-0013",
+ "titulo": "La caldera que respira",
+ "genero": "secreto",
+ "portada": "La caldera respira",
+ "personajes": [
+  "dani",
+  "mia",
+  "ruiz"
+ ],
+ "escenas": [
+  {
+   "escenario": "sotano",
+   "variante": "noche",
+   "posiciones": {
+    "dani": "centro",
+    "mia": "cajas"
+   },
+   "beats": [
+    {
+     "voz": "narrador",
+     "texto": "El conserje les prohibió bajar al sótano del colegio. Así que bajaron.",
+     "foco": "dani",
+     "accion": {
+      "dani": "mira"
+     }
+    },
+    {
+     "voz": "dani",
+     "texto": "¿Escucháis eso? La caldera está respirando.",
+     "emocion": "miedo",
+     "sfx": "susurro"
+    },
+    {
+     "voz": "mia",
+     "texto": "Las calderas no respiran, Dani.",
+     "emocion": "neutral",
+     "accion": {
+      "mia": "brazos_cruzados"
+     }
+    },
+    {
+     "voz": "narrador",
+     "texto": "Pero la caldera se movió. Un poco. Como un pecho al dormir.",
+     "sfx": "latido",
+     "luz": "parpadeo",
+     "foco": "mia",
+     "emocion": "sorpresa"
+    },
+    {
+     "voz": "narrador",
+     "texto": "Entonces alguien bajó la escalera. Era el señor Ruiz, con un plato de comida.",
+     "aparece": [
+      "ruiz@escalera"
+     ],
+     "foco": "ruiz",
+     "giro": true,
+     "sfx": "pasos",
+     "reaccion": {
+      "dani": "miedo",
+      "mia": "sorpresa"
+     }
+    },
+    {
+     "voz": "ruiz",
+     "texto": "No es la caldera. Es Bruno. Y no le gustan las visitas.",
+     "emocion": "sospecha"
+    },
+    {
+     "voz": "dani",
+     "texto": "¿Quién es Bruno?",
+     "emocion": "miedo"
+    },
+    {
+     "voz": "ruiz",
+     "texto": "El perro que vive detrás. Lleva diez años aquí y nadie lo sabe.",
+     "emocion": "feliz"
+    },
+    {
+     "voz": "mia",
+     "texto": "¿Un perro secreto en el colegio? Me encanta.",
+     "emocion": "feliz"
+    },
+    {
+     "voz": "narrador",
+     "texto": "Desde ese día, Bruno tiene dos amigos más. ¿Guardarías tú el secreto?",
+     "plano": "dos"
+    }
+   ]
+  }
+ ],
+ "seo": {
+  "descripcion": "Dani y Mía bajan al sótano prohibido del colegio. Algo detrás de la caldera respira.",
+  "hashtags": [
+   "#historias",
+   "#secretos",
+   "#colegio",
+   "#animacion",
+   "#shorts"
+  ]
+ },
+ "editorial": {
+  "gancho": 8,
+  "originalidad": 8,
+  "narrativa": 8,
+  "final": 8,
+  "autor": "ARVIS (Claude) 13/12/2026"
+ }
+}

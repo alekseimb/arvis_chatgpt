@@ -1,0 +1,116 @@
+{
+ "id": "RB-0014",
+ "titulo": "Cinco minutos en el hospital",
+ "genero": "terror",
+ "portada": "Solo cinco minutos",
+ "personajes": [
+  "mia",
+  "dani",
+  "sombra"
+ ],
+ "escenas": [
+  {
+   "escenario": "hospital",
+   "variante": "apagon",
+   "posiciones": {
+    "mia": "medio",
+    "dani": "pasillo"
+   },
+   "beats": [
+    {
+     "voz": "narrador",
+     "texto": "El reto era sencillo: aguantar cinco minutos en el hospital abandonado.",
+     "foco": "mia",
+     "luz": "linterna",
+     "accion": {
+      "mia": "mira"
+     }
+    },
+    {
+     "voz": "dani",
+     "texto": "Cuatro minutos más y nos vamos, ¿vale?",
+     "emocion": "miedo",
+     "accion": {
+      "dani": "tiembla"
+     }
+    },
+    {
+     "voz": "narrador",
+     "texto": "Entonces una camilla empezó a rodar hacia ellos. Sola.",
+     "sfx": "chirrido",
+     "luz": "parpadeo",
+     "foco": "dani",
+     "emocion": "miedo"
+    },
+    {
+     "voz": "mia",
+     "texto": "Tranquilo. El suelo está inclinado. Es física.",
+     "emocion": "neutral"
+    },
+    {
+     "voz": "dani",
+     "texto": "¿Y la física también sabe girar en la esquina?",
+     "emocion": "miedo",
+     "accion": {
+      "dani": "asustado"
+     }
+    },
+    {
+     "voz": "narrador",
+     "texto": "Encima de la camilla había un móvil grabando. El móvil de Dani.",
+     "giro": true,
+     "sfx": "latido",
+     "foco": "dani",
+     "emocion": "sorpresa"
+    },
+    {
+     "voz": "dani",
+     "texto": "Lo perdí aquí hace un año.",
+     "emocion": "sorpresa"
+    },
+    {
+     "voz": "narrador",
+     "texto": "En la pantalla, un vídeo de hace un año: Dani corría… y alguien le seguía.",
+     "foco": "mia",
+     "emocion": "miedo"
+    },
+    {
+     "voz": "mia",
+     "texto": "Dani… ¿quién está detrás de ti en el vídeo?",
+     "emocion": "miedo",
+     "aparece": [
+      "sombra@fondo"
+     ]
+    },
+    {
+     "voz": "sombra",
+     "texto": "Os estaba esperando.",
+     "emocion": "malvado",
+     "plano": "contrapicado",
+     "sfx": "golpe"
+    },
+    {
+     "voz": "narrador",
+     "texto": "Y esta vez el reto no era aguantar cinco minutos. Era salir."
+    }
+   ]
+  }
+ ],
+ "seo": {
+  "descripcion": "Un reto de cinco minutos en un hospital abandonado. Un móvil perdido hace un año graba algo imposible.",
+  "hashtags": [
+   "#historias",
+   "#terror",
+   "#reto",
+   "#animacion",
+   "#shorts"
+  ]
+ },
+ "editorial": {
+  "gancho": 9,
+  "originalidad": 7,
+  "narrativa": 8,
+  "final": 8,
+  "autor": "ARVIS (Claude) 13/12/2026"
+ }
+}

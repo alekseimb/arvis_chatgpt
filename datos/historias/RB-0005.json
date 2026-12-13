@@ -1,0 +1,119 @@
+{
+ "id": "RB-0005",
+ "titulo": "La chica nueva no es de esta época",
+ "genero": "misterio",
+ "portada": "¿Quién es Sofi?",
+ "personajes": [
+  "leo",
+  "sofi"
+ ],
+ "escenas": [
+  {
+   "escenario": "hospital",
+   "variante": "noche",
+   "posiciones": {
+    "leo": "entrada",
+    "sofi": "pasillo"
+   },
+   "beats": [
+    {
+     "voz": "narrador",
+     "texto": "Nadie entra en el hospital abandonado. Pero Sofi quería enseñarle algo a Leo.",
+     "foco": "sofi",
+     "accion": {
+      "sofi": "saluda"
+     },
+     "luz": "linterna"
+    },
+    {
+     "voz": "leo",
+     "texto": "Sofi, aquí no hay nadie desde hace treinta años.",
+     "emocion": "miedo"
+    },
+    {
+     "voz": "sofi",
+     "texto": "Eso es lo que tú crees. Ven conmigo.",
+     "emocion": "neutral",
+     "mover": {
+      "sofi": "camilla"
+     }
+    },
+    {
+     "voz": "narrador",
+     "texto": "Al fondo del pasillo, las luces empezaron a parpadear.",
+     "luz": "parpadeo",
+     "sfx": "clic",
+     "foco": "leo",
+     "emocion": "sorpresa"
+    },
+    {
+     "voz": "sofi",
+     "texto": "Yo vengo aquí todas las noches. Desde hace mucho.",
+     "emocion": "neutral"
+    },
+    {
+     "voz": "narrador",
+     "texto": "Leo vio un registro de pacientes. En la última página estaba la foto de Sofi. Del año noventa y cuatro.",
+     "giro": true,
+     "sfx": "latido",
+     "foco": "leo",
+     "emocion": "miedo"
+    },
+    {
+     "voz": "sofi",
+     "texto": "Por fin alguien viene a jugar conmigo.",
+     "emocion": "feliz",
+     "accion": {
+      "leo": "asustado"
+     },
+     "reaccion": {
+      "leo": "miedo"
+     }
+    }
+   ]
+  },
+  {
+   "escenario": "aula",
+   "variante": "dia",
+   "posiciones": {
+    "sofi": "pupitre",
+    "leo": "puerta"
+   },
+   "beats": [
+    {
+     "voz": "narrador",
+     "texto": "Al día siguiente, Sofi estaba en clase, como si nada.",
+     "foco": "leo",
+     "emocion": "sorpresa"
+    },
+    {
+     "voz": "sofi",
+     "texto": "¿Por qué te fuiste tan rápido anoche?",
+     "emocion": "sospecha"
+    },
+    {
+     "voz": "narrador",
+     "texto": "¿Qué harías tú si tu compañera nueva fuera de otra época?",
+     "plano": "dos"
+    }
+   ]
+  }
+ ],
+ "seo": {
+  "descripcion": "Sofi lleva a Leo a un hospital abandonado. Allí descubre algo imposible sobre ella.",
+  "hashtags": [
+   "#historias",
+   "#misterio",
+   "#miedo",
+   "#animacion",
+   "#shorts"
+  ]
+ },
+ "editorial": {
+  "gancho": 8,
+  "originalidad": 8,
+  "narrativa": 8,
+  "final": 8,
+  "autor": "ARVIS (Claude) 13/12/2026"
+ }
+}

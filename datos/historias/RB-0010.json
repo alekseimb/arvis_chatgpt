@@ -1,0 +1,104 @@
+{
+ "id": "RB-0010",
+ "titulo": "Tres golpes en el armario",
+ "genero": "misterio",
+ "portada": "Toc, toc, toc",
+ "personajes": [
+  "dani",
+  "leo"
+ ],
+ "escenas": [
+  {
+   "escenario": "dormitorio",
+   "variante": "noche",
+   "posiciones": {
+    "dani": "cama",
+    "leo": "centro"
+   },
+   "beats": [
+    {
+     "voz": "narrador",
+     "texto": "Cada noche, algo golpeaba el armario de Dani. Siempre tres veces.",
+     "sfx": "golpe",
+     "foco": "dani",
+     "emocion": "miedo"
+    },
+    {
+     "voz": "dani",
+     "texto": "Mamá dice que son las tuberías. Pero las tuberías no llaman.",
+     "emocion": "miedo"
+    },
+    {
+     "voz": "narrador",
+     "texto": "Esa noche, Leo se quedó a dormir para demostrar que no era nada.",
+     "foco": "leo"
+    },
+    {
+     "voz": "leo",
+     "texto": "Si vuelve a sonar, abro el armario. Así de fácil.",
+     "emocion": "feliz"
+    },
+    {
+     "voz": "narrador",
+     "texto": "A las dos de la mañana sonó. Toc, toc, toc.",
+     "sfx": "golpe",
+     "luz": "parpadeo",
+     "foco": "leo",
+     "emocion": "sorpresa"
+    },
+    {
+     "voz": "leo",
+     "texto": "Vale… ahora sí da un poco de miedo.",
+     "emocion": "miedo",
+     "mover": {
+      "leo": "armario"
+     }
+    },
+    {
+     "voz": "narrador",
+     "texto": "Leo abrió el armario. Dentro había un gato gordísimo golpeando la puerta con la cola.",
+     "giro": true,
+     "sfx": "chirrido",
+     "foco": "leo",
+     "emocion": "sorpresa"
+    },
+    {
+     "voz": "dani",
+     "texto": "¿Es el gato de la vecina? ¡Lleva una semana desaparecido!",
+     "emocion": "sorpresa"
+    },
+    {
+     "voz": "leo",
+     "texto": "Y una semana comiéndose tus galletas, Dani.",
+     "emocion": "feliz",
+     "accion": {
+      "leo": "rie"
+     }
+    },
+    {
+     "voz": "narrador",
+     "texto": "Misterio resuelto. Aunque el gato solo dio dos golpes. ¿Quién dio el tercero?",
+     "sfx": "golpe",
+     "plano": "dos"
+    }
+   ]
+  }
+ ],
+ "seo": {
+  "descripcion": "Algo golpea el armario de Dani tres veces cada noche. Leo decide abrirlo.",
+  "hashtags": [
+   "#historias",
+   "#misterio",
+   "#humor",
+   "#animacion",
+   "#shorts"
+  ]
+ },
+ "editorial": {
+  "gancho": 8,
+  "originalidad": 8,
+  "narrativa": 8,
+  "final": 9,
+  "autor": "ARVIS (Claude) 13/12/2026"
+ }
+}

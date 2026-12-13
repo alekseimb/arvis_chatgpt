@@ -1,0 +1,115 @@
+{
+ "id": "RB-0008",
+ "titulo": "El coche rojo que nunca se va",
+ "genero": "terror",
+ "portada": "Nadie baja de ese coche",
+ "personajes": [
+  "mia",
+  "ruiz"
+ ],
+ "escenas": [
+  {
+   "escenario": "calle",
+   "variante": "noche",
+   "posiciones": {
+    "mia": "acera",
+    "ruiz": "portal"
+   },
+   "beats": [
+    {
+     "voz": "narrador",
+     "texto": "Cada noche, el mismo coche rojo aparcaba delante de la casa de Mía.",
+     "foco": "mia",
+     "accion": {
+      "mia": "mira"
+     }
+    },
+    {
+     "voz": "mia",
+     "texto": "No tiene matrícula. Y nunca baja nadie.",
+     "emocion": "sospecha"
+    },
+    {
+     "voz": "narrador",
+     "texto": "Esa noche, Mía se acercó a mirar por la ventanilla.",
+     "mover": {
+      "mia": "coche"
+     },
+     "sfx": "pasos"
+    },
+    {
+     "voz": "mia",
+     "texto": "Está vacío. Ni llaves, ni nada.",
+     "emocion": "neutral"
+    },
+    {
+     "voz": "narrador",
+     "texto": "Pero el motor seguía caliente.",
+     "sfx": "latido",
+     "foco": "mia",
+     "emocion": "miedo"
+    },
+    {
+     "voz": "narrador",
+     "texto": "Su vecino, el señor Ruiz, la miraba desde el portal.",
+     "foco": "ruiz",
+     "accion": {
+      "ruiz": "brazos_cruzados"
+     }
+    },
+    {
+     "voz": "ruiz",
+     "texto": "Yo que tú no tocaría ese coche.",
+     "emocion": "sospecha"
+    },
+    {
+     "voz": "mia",
+     "texto": "¿Es suyo, señor Ruiz?",
+     "emocion": "sospecha"
+    },
+    {
+     "voz": "ruiz",
+     "texto": "Era mío. Hasta que una noche se fue solo y volvió sin mí.",
+     "giro": true,
+     "emocion": "triste",
+     "luz": "parpadeo",
+     "sfx": "chirrido"
+    },
+    {
+     "voz": "narrador",
+     "texto": "Mía miró al portal. El señor Ruiz ya no estaba.",
+     "desaparece": [
+      "ruiz"
+     ],
+     "sfx": "viento",
+     "foco": "mia",
+     "emocion": "miedo",
+     "accion": {
+      "mia": "asustado"
+     }
+    },
+    {
+     "voz": "narrador",
+     "texto": "Y el coche rojo encendió las luces. ¿Te subirías?"
+    }
+   ]
+  }
+ ],
+ "seo": {
+  "descripcion": "Un coche sin matrícula aparca cada noche delante de casa de Mía. Su vecino sabe por qué.",
+  "hashtags": [
+   "#historias",
+   "#terror",
+   "#miedo",
+   "#animacion",
+   "#shorts"
+  ]
+ },
+ "editorial": {
+  "gancho": 8,
+  "originalidad": 8,
+  "narrativa": 8,
+  "final": 9,
+  "autor": "ARVIS (Claude) 13/12/2026"
+ }
+}

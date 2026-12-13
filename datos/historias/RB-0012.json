@@ -1,0 +1,109 @@
+{
+ "id": "RB-0012",
+ "titulo": "La tele se encendió sola a las tres",
+ "genero": "inesperado",
+ "portada": "Salían en la tele",
+ "personajes": [
+  "carla",
+  "leo"
+ ],
+ "escenas": [
+  {
+   "escenario": "salon",
+   "variante": "noche",
+   "posiciones": {
+    "carla": "sofa",
+    "leo": "puerta"
+   },
+   "beats": [
+    {
+     "voz": "narrador",
+     "texto": "A las tres de la mañana, la tele del salón se encendió sola.",
+     "sfx": "clic",
+     "foco": "carla",
+     "emocion": "sorpresa"
+    },
+    {
+     "voz": "carla",
+     "texto": "Leo, si es una broma, no tiene gracia.",
+     "emocion": "enfado"
+    },
+    {
+     "voz": "leo",
+     "texto": "¡Yo estaba durmiendo! Acabo de bajar.",
+     "emocion": "miedo",
+     "mover": {
+      "leo": "centro"
+     }
+    },
+    {
+     "voz": "narrador",
+     "texto": "En la pantalla salía su propio salón. Grabado en directo.",
+     "luz": "parpadeo",
+     "sfx": "latido",
+     "foco": "leo",
+     "emocion": "miedo"
+    },
+    {
+     "voz": "leo",
+     "texto": "Carla… estamos saliendo en la tele.",
+     "emocion": "miedo",
+     "accion": {
+      "leo": "senala"
+     }
+    },
+    {
+     "voz": "carla",
+     "texto": "Entonces hay una cámara aquí dentro.",
+     "emocion": "miedo",
+     "accion": {
+      "carla": "mira"
+     }
+    },
+    {
+     "voz": "narrador",
+     "texto": "La encontraron dentro del osito de peluche de Leo.",
+     "giro": true,
+     "sfx": "golpe",
+     "foco": "leo",
+     "emocion": "sorpresa"
+    },
+    {
+     "voz": "carla",
+     "texto": "Papá la puso para pillarte robando galletas de noche.",
+     "emocion": "feliz",
+     "accion": {
+      "carla": "rie"
+     }
+    },
+    {
+     "voz": "leo",
+     "texto": "Y se le olvidó que estaba conectada a la tele.",
+     "emocion": "sorpresa"
+    },
+    {
+     "voz": "narrador",
+     "texto": "Esa noche nadie durmió. Y Leo dejó las galletas para siempre. O eso dice él.",
+     "plano": "dos"
+    }
+   ]
+  }
+ ],
+ "seo": {
+  "descripcion": "La tele se enciende sola de madrugada y muestra el salón en directo. Alguien los está grabando.",
+  "hashtags": [
+   "#historias",
+   "#giro",
+   "#humor",
+   "#animacion",
+   "#shorts"
+  ]
+ },
+ "editorial": {
+  "gancho": 9,
+  "originalidad": 8,
+  "narrativa": 8,
+  "final": 8,
+  "autor": "ARVIS (Claude) 13/12/2026"
+ }
+}

@@ -1,0 +1,114 @@
+{
+ "id": "RB-0009",
+ "titulo": "Las notas con mi propia letra",
+ "genero": "secreto",
+ "portada": "Notas con su letra",
+ "personajes": [
+  "mia",
+  "sofi"
+ ],
+ "escenas": [
+  {
+   "escenario": "aula",
+   "variante": "tarde",
+   "posiciones": {
+    "mia": "pupitre",
+    "sofi": "pupitre2"
+   },
+   "beats": [
+    {
+     "voz": "narrador",
+     "texto": "Cada mañana, Mía encontraba una nota en su pupitre escrita con su propia letra.",
+     "foco": "mia",
+     "accion": {
+      "mia": "mira"
+     },
+     "emocion": "sospecha"
+    },
+    {
+     "voz": "mia",
+     "texto": "Hoy pone: no confíes en la chica nueva.",
+     "emocion": "sospecha"
+    },
+    {
+     "voz": "narrador",
+     "texto": "La chica nueva era Sofi. Y la estaba mirando.",
+     "foco": "sofi",
+     "accion": {
+      "sofi": "brazos_cruzados"
+     },
+     "plano": "contrapicado"
+    },
+    {
+     "voz": "sofi",
+     "texto": "Tú también recibes notas, ¿verdad?",
+     "emocion": "sospecha",
+     "mover": {
+      "sofi": "centro"
+     }
+    },
+    {
+     "voz": "mia",
+     "texto": "¿Cómo lo sabes?",
+     "emocion": "sorpresa"
+    },
+    {
+     "voz": "sofi",
+     "texto": "Porque las mías dicen: no confíes en Mía.",
+     "accion": {
+      "sofi": "senala"
+     }
+    },
+    {
+     "voz": "narrador",
+     "texto": "Compararon las notas. Las dos estaban escritas con la misma letra.",
+     "giro": true,
+     "sfx": "latido",
+     "foco": "mia",
+     "emocion": "sorpresa",
+     "reaccion": {
+      "sofi": "sorpresa"
+     }
+    },
+    {
+     "voz": "sofi",
+     "texto": "Alguien quiere que seamos enemigas.",
+     "emocion": "enfado"
+    },
+    {
+     "voz": "mia",
+     "texto": "Pues vamos a averiguar quién.",
+     "emocion": "neutral"
+    },
+    {
+     "voz": "narrador",
+     "texto": "Esa tarde no apareció ninguna nota. Solo una frase en la pizarra: buen trabajo.",
+     "detalle": "pizarra",
+     "sfx": "campana"
+    },
+    {
+     "voz": "narrador",
+     "texto": "¿Quién crees que las escribía?",
+     "plano": "dos"
+    }
+   ]
+  }
+ ],
+ "seo": {
+  "descripcion": "Dos chicas reciben notas anónimas que las enfrentan. Ambas están escritas con la misma letra.",
+  "hashtags": [
+   "#historias",
+   "#secretos",
+   "#misterio",
+   "#animacion",
+   "#shorts"
+  ]
+ },
+ "editorial": {
+  "gancho": 8,
+  "originalidad": 8,
+  "narrativa": 8,
+  "final": 8,
+  "autor": "ARVIS (Claude) 13/12/2026"
+ }
+}

@@ -1,0 +1,142 @@
+{
+ "id": "RB-0003",
+ "titulo": "Mi hermana me traicionó por un vídeo",
+ "genero": "traicion",
+ "portada": "¿Quién subió el vídeo?",
+ "personajes": [
+  "leo",
+  "carla",
+  "dani"
+ ],
+ "escenas": [
+  {
+   "escenario": "salon",
+   "variante": "tarde",
+   "posiciones": {
+    "leo": "sofa",
+    "carla": "tele"
+   },
+   "beats": [
+    {
+     "voz": "narrador",
+     "texto": "Alguien subió a internet el vídeo más vergonzoso de Leo.",
+     "foco": "leo",
+     "emocion": "enfado",
+     "accion": {
+      "leo": "tapa_cara"
+     }
+    },
+    {
+     "voz": "leo",
+     "texto": "Solo lo tenías tú en el móvil, Carla.",
+     "emocion": "enfado",
+     "accion": {
+      "leo": "senala"
+     }
+    },
+    {
+     "voz": "carla",
+     "texto": "¿Yo? Pero si me borraste de tus contactos.",
+     "emocion": "sorpresa"
+    },
+    {
+     "voz": "narrador",
+     "texto": "Leo buscó quién lo había compartido primero.",
+     "foco": "leo",
+     "accion": {
+      "leo": "mira"
+     }
+    },
+    {
+     "voz": "leo",
+     "texto": "Una cuenta llamada Dani Gamer. ¿Dani?",
+     "emocion": "sorpresa",
+     "sfx": "notificacion"
+    }
+   ]
+  },
+  {
+   "escenario": "calle",
+   "variante": "noche",
+   "posiciones": {
+    "leo": "acera",
+    "dani": "portal"
+   },
+   "beats": [
+    {
+     "voz": "narrador",
+     "texto": "Esa noche, Leo fue a buscar a su mejor amigo.",
+     "mover": {
+      "leo": "centro"
+     }
+    },
+    {
+     "voz": "leo",
+     "texto": "¿Por qué lo hiciste, Dani?",
+     "emocion": "triste"
+    },
+    {
+     "voz": "dani",
+     "texto": "Yo no tengo ninguna cuenta. Mira mi móvil.",
+     "emocion": "sorpresa",
+     "accion": {
+      "dani": "senala"
+     }
+    },
+    {
+     "voz": "narrador",
+     "texto": "La cuenta se había creado desde el wifi de casa de Leo. Desde el móvil de Carla.",
+     "giro": true,
+     "sfx": "latido",
+     "foco": "leo",
+     "emocion": "sorpresa",
+     "reaccion": {
+      "dani": "sorpresa"
+     }
+    }
+   ]
+  },
+  {
+   "escenario": "salon",
+   "variante": "noche",
+   "posiciones": {
+    "leo": "puerta",
+    "carla": "sofa"
+   },
+   "beats": [
+    {
+     "voz": "carla",
+     "texto": "Vale, fui yo. Era una broma, no pensé que se haría viral.",
+     "emocion": "triste"
+    },
+    {
+     "voz": "leo",
+     "texto": "Casi pierdo a mi mejor amigo por tu broma.",
+     "emocion": "enfado"
+    },
+    {
+     "voz": "narrador",
+     "texto": "Esa noche Carla aprendió que una broma también puede ser una traición. ¿Tú la perdonarías?",
+     "plano": "dos"
+    }
+   ]
+  }
+ ],
+ "seo": {
+  "descripcion": "Un vídeo vergonzoso, una cuenta falsa y una pista que lleva a casa. ¿Quién traicionó a Leo?",
+  "hashtags": [
+   "#historias",
+   "#traicion",
+   "#hermanos",
+   "#animacion",
+   "#shorts"
+  ]
+ },
+ "editorial": {
+  "gancho": 9,
+  "originalidad": 8,
+  "narrativa": 8,
+  "final": 8,
+  "autor": "ARVIS (Claude) 13/12/2026"
+ }
+}

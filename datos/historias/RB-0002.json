@@ -1,0 +1,138 @@
+{
+ "id": "RB-0002",
+ "titulo": "Nadie podía abrir la taquilla 13",
+ "genero": "inesperado",
+ "portada": "La taquilla prohibida",
+ "personajes": [
+  "mia",
+  "leo",
+  "ruiz"
+ ],
+ "escenas": [
+  {
+   "escenario": "pasillo",
+   "variante": "tarde",
+   "posiciones": {
+    "mia": "taquilla",
+    "leo": "medio"
+   },
+   "beats": [
+    {
+     "voz": "narrador",
+     "texto": "En el colegio de Mía hay una taquilla que nadie puede abrir: la trece.",
+     "foco": "mia",
+     "accion": {
+      "mia": "mira"
+     },
+     "emocion": "sospecha"
+    },
+    {
+     "voz": "leo",
+     "texto": "Dicen que el conserje guarda ahí algo prohibido.",
+     "emocion": "sospecha"
+    },
+    {
+     "voz": "mia",
+     "texto": "Pues hoy lo vamos a averiguar.",
+     "emocion": "feliz",
+     "accion": {
+      "mia": "senala"
+     }
+    },
+    {
+     "voz": "narrador",
+     "texto": "Mía giró el candado. Tres, uno, trece. Y la puerta se abrió sola.",
+     "sfx": "chirrido",
+     "foco": "mia",
+     "emocion": "sorpresa"
+    },
+    {
+     "voz": "narrador",
+     "texto": "Dentro solo había una llave vieja con una etiqueta: sótano.",
+     "foco": "mia",
+     "emocion": "sospecha",
+     "accion": {
+      "leo": "escucha"
+     }
+    }
+   ]
+  },
+  {
+   "escenario": "sotano",
+   "variante": "apagon",
+   "posiciones": {
+    "mia": "escalera",
+    "leo": "cajas"
+   },
+   "beats": [
+    {
+     "voz": "narrador",
+     "texto": "Esa misma tarde bajaron al sótano a oscuras.",
+     "accion": {
+      "mia": "mira"
+     }
+    },
+    {
+     "voz": "leo",
+     "texto": "Aquí abajo huele a… ¿tarta de cumpleaños?",
+     "emocion": "sospecha"
+    },
+    {
+     "voz": "narrador",
+     "texto": "Entonces se encendió la luz.",
+     "luz": "enciende",
+     "aparece": [
+      "ruiz@caldera"
+     ],
+     "foco": "ruiz",
+     "giro": true,
+     "sfx": "golpe",
+     "reaccion": {
+      "mia": "sorpresa",
+      "leo": "sorpresa"
+     }
+    },
+    {
+     "voz": "ruiz",
+     "texto": "¡Sorpresa! Llevo un mes escondiendo tu fiesta aquí, Mía.",
+     "emocion": "feliz",
+     "accion": {
+      "ruiz": "saluda"
+     }
+    },
+    {
+     "voz": "mia",
+     "texto": "¿El código del candado era mi cumpleaños?",
+     "emocion": "sorpresa"
+    },
+    {
+     "voz": "ruiz",
+     "texto": "Trece del uno. Feliz cumpleaños, Mía.",
+     "emocion": "feliz"
+    },
+    {
+     "voz": "narrador",
+     "texto": "Por eso nadie podía abrir la taquilla trece. ¿Tú lo habrías adivinado?",
+     "plano": "dos"
+    }
+   ]
+  }
+ ],
+ "seo": {
+  "descripcion": "Una taquilla que nadie puede abrir, una llave vieja y un sótano a oscuras. Lo que encontró Mía no era lo que esperaba.",
+  "hashtags": [
+   "#historias",
+   "#misterio",
+   "#sorpresa",
+   "#animacion",
+   "#shorts"
+  ]
+ },
+ "editorial": {
+  "gancho": 8,
+  "originalidad": 8,
+  "narrativa": 8,
+  "final": 8,
+  "autor": "ARVIS (Claude) 13/12/2026"
+ }
+}

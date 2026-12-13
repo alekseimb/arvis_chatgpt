@@ -1,0 +1,39 @@
+{
+  "id": "RB-0001",
+  "titulo": "El mensaje de las 3:03",
+  "genero": "terror",
+  "portada": "¿Quién le escribió?",
+  "personajes": ["leo", "dani", "sombra"],
+  "escenas": [
+    {
+      "escenario": "dormitorio", "variante": "noche",
+      "posiciones": {"leo": "cama"},
+      "beats": [
+        {"voz": "narrador", "texto": "A las tres y tres de la mañana, el móvil de Leo vibró.", "accion": {"leo": "mira"}, "sfx": "notificacion", "foco": "leo", "emocion": "sorpresa"},
+        {"voz": "leo", "texto": "¿Un mensaje de Dani? Si está castigado sin móvil.", "emocion": "sospecha"},
+        {"voz": "narrador", "texto": "El mensaje decía: mira por la ventana.", "mover": {"leo": "ventana"}},
+        {"voz": "leo", "texto": "Aquí no hay nada. Solo la calle vacía.", "emocion": "neutral", "accion": {"leo": "mira"}},
+        {"voz": "narrador", "texto": "Entonces llegó otro mensaje: ahora, mira detrás de ti.", "sfx": "notificacion", "luz": "parpadeo", "foco": "leo", "emocion": "miedo", "accion": {"leo": "tiembla"}},
+        {"voz": "narrador", "texto": "En la puerta había alguien. Alguien sin cara.", "aparece": ["sombra@puerta"], "foco": "sombra", "giro": true, "sfx": "golpe", "reaccion": {"leo": "miedo"}, "accion": {"leo": "asustado"}},
+        {"voz": "sombra", "texto": "Dani no te ha escrito, Leo. He sido yo.", "accion": {"sombra": "habla", "leo": "asustado"}, "reaccion": {"leo": "miedo"}, "luz": "apagon", "pausa": 0.4}
+      ]
+    },
+    {
+      "escenario": "pasillo", "variante": "dia",
+      "posiciones": {"leo": "medio", "dani": "taquilla"},
+      "beats": [
+        {"voz": "narrador", "texto": "Al día siguiente, Leo se lo contó todo a Dani.", "accion": {"leo": "habla"}},
+        {"voz": "dani", "texto": "Tío, eso es imposible. Mi móvil lo tiene mi madre.", "emocion": "sorpresa"},
+        {"voz": "leo", "texto": "Entonces, ¿quién me escribió desde tu número?", "emocion": "miedo"},
+        {"voz": "narrador", "texto": "En ese momento, el reloj de Dani vibró. Tenía un mensaje nuevo.", "sfx": "notificacion", "foco": "dani", "accion": {"dani": "mira"}},
+        {"voz": "dani", "texto": "Dice: esta noche te toca a ti.", "emocion": "miedo", "accion": {"dani": "tiembla"}, "reaccion": {"leo": "miedo"}, "sfx": "latido"},
+        {"voz": "narrador", "texto": "¿Y tú? ¿Contestarías a un mensaje de las tres y tres?", "plano": "dos"}
+      ]
+    }
+  ],
+  "seo": {
+    "descripcion": "Leo recibe un mensaje de su mejor amigo a las 3:03… pero su amigo no tiene móvil. Historia de terror original con personajes de bloques.",
+    "hashtags": ["#historias", "#terror", "#misterio", "#animacion", "#shorts"]
+  },
+  "editorial": {"gancho": 8, "originalidad": 7, "narrativa": 8, "final": 8, "autor": "ARVIS (Claude) 13/12/2026"}
+}

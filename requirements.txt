@@ -1,0 +1,9 @@
+# ARVIS ROBLOX 4.0 · todo gratuito y de código abierto (además: ffmpeg con libass y rubberband, Mesa/EGL, libcairo2)
+numpy
+scipy
+pillow
+moderngl
+glcontext
+cairocffi
+kokoro-onnx
+pytest

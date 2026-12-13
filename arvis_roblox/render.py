@@ -1,0 +1,304 @@
+"""Renderizador 3D por software (OpenGL 4.5 de Mesa llvmpipe; no necesita GPU).
+
+Todo el mundo está hecho de piezas (cajas) como en los juegos de bloques. Cada pieza es una instancia:
+rotación 3×3, posición, tamaño, color, capa de textura, emisión y modo de UV. Luz: cielo/suelo + luz principal
+con sombras (mapa de sombras) + hasta 8 luces puntuales (lámparas, linternas) + niebla. Después, un pase de
+etalonaje: tonos, saturación, viñeta, grano, destello y fundido.
+Funciona igual en Linux (EGL, GitHub Actions) y en macOS (CGL).
+"""
+import math
+import sys
+
+import numpy as np
+
+from . import texturas
+from .config import MSAA, RH, RW
+
+INST = 21   # floats por pieza: rot 9 · pos 3 · tam 3 · color 3 · capa 1 · emisión 1 · modo uv 1
+
+_VS = """
+#version 330
+uniform mat4 u_vp;
+uniform float u_tile[64];
+in vec3 in_pos; in vec3 in_nrm;
+in mat3 i_rot; in vec3 i_pos; in vec3 i_size; in vec3 i_col; in float i_layer; in float i_emis; in float i_uvm;
+out vec3 v_wpos; out vec3 v_n; out vec2 v_uv; out vec3 v_col;
+flat out float v_layer; flat out float v_emis; flat out float v_uvm;
+void main(){
+  vec3 lp = in_pos * i_size;
+  vec3 wp = i_rot * lp + i_pos;
+  v_wpos = wp; v_n = i_rot * in_nrm;
+  vec3 an = abs(in_nrm);
+  vec2 uv;
+  if (i_uvm > 0.5) uv = vec2(in_pos.x + 0.5, 0.5 - in_pos.y);
+  else if (an.x > 0.5) uv = vec2(lp.z, lp.y);
+  else if (an.y > 0.5) uv = vec2(lp.x, lp.z);
+  else uv = vec2(lp.x, lp.y);
+  int L = int(i_layer + 0.5);
+  if (i_uvm < 0.5) uv = uv / u_tile[L];
+  v_uv = uv; v_layer = i_layer; v_col = i_col; v_emis = i_emis; v_uvm = i_uvm;
+  gl_Position = u_vp * vec4(wp, 1.0);
+}
+"""
+
+_FS = """
+#version 330
+uniform sampler2DArray u_tex;
+uniform sampler2D u_shadow;
+uniform mat4 u_lvp;
+uniform vec3 u_cam, u_sun_dir, u_sun_col, u_sky, u_ground, u_fog_col;
+uniform float u_fog_den;
+uniform int u_nl;
+uniform vec4 u_lpos[8];
+uniform vec3 u_lcol[8];
+in vec3 v_wpos; in vec3 v_n; in vec2 v_uv; in vec3 v_col;
+flat in float v_layer; flat in float v_emis; flat in float v_uvm;
+out vec4 f_col;
+float sombra(vec3 wp, vec3 n){
+  vec4 lp = u_lvp * vec4(wp + n * 0.04, 1.0);
+  vec3 p = lp.xyz / lp.w * 0.5 + 0.5;
+  if (p.x < 0.0 || p.x > 1.0 || p.y < 0.0 || p.y > 1.0 || p.z > 1.0) return 1.0;
+  vec2 ts = 1.0 / vec2(textureSize(u_shadow, 0));
+  float s = 0.0;
+  for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++)
+    s += (p.z - 0.0015 > texture(u_shadow, p.xy + vec2(x, y) * ts).r) ? 0.0 : 1.0;
+  return s / 9.0;
+}
+void main(){
+  vec4 tx = texture(u_tex, vec3(v_uv, v_layer));
+  if (v_uvm > 0.5 && tx.a < 0.5) discard;
+  vec3 alb = pow((v_uvm > 0.5) ? tx.rgb : v_col * tx.rgb, vec3(2.2));
+  vec3 n = normalize(v_n);
+  vec3 lit = mix(u_ground, u_sky, n.y * 0.5 + 0.5);
+  lit += u_sun_col * max(dot(n, -u_sun_dir), 0.0) * sombra(v_wpos, n);
+  for (int i = 0; i < u_nl; i++) {
+    vec3 d = u_lpos[i].xyz - v_wpos;
+    float dist = length(d);
+    float att = clamp(1.0 - dist / u_lpos[i].w, 0.0, 1.0);
+    lit += u_lcol[i] * att * att * (max(dot(n, d / max(dist, 1e-4)), 0.0) * 0.85 + 0.15);
+  }
+  vec3 c = alb * lit * (1.0 - v_emis) + alb * v_emis * 1.6;
+  float f = 1.0 - exp(-u_fog_den * length(u_cam - v_wpos));
+  f_col = vec4(mix(c, u_fog_col, clamp(f, 0.0, 1.0)), 1.0);
+}
+"""
+
+_VS_SOMBRA = """
+#version 330
+uniform mat4 u_vp;
+in vec3 in_pos;
+in mat3 i_rot; in vec3 i_pos; in vec3 i_size;
+void main(){ gl_Position = u_vp * vec4(i_rot * (in_pos * i_size) + i_pos, 1.0); }
+"""
+_FS_SOMBRA = "#version 330\nvoid main(){}\n"
+
+_VS_POST = """
+#version 330
+in vec2 in_xy; out vec2 v_uv;
+void main(){ v_uv = in_xy * 0.5 + 0.5; gl_Position = vec4(in_xy, 0.0, 1.0); }
+"""
+_FS_POST = """
+#version 330
+uniform sampler2D u_img;
+uniform float u_time, u_vig, u_sat, u_flash, u_fade, u_grain, u_exp;
+uniform vec3 u_lift, u_gain;
+in vec2 v_uv; out vec4 f_col;
+void main(){
+  vec3 c = texture(u_img, v_uv).rgb * u_exp;
+  c = (c * (2.51 * c + 0.03)) / (c * (2.43 * c + 0.59) + 0.14);
+  c = pow(clamp(c, 0.0, 1.0), vec3(1.0 / 2.2));
+  float l = dot(c, vec3(0.299, 0.587, 0.114));
+  c = mix(vec3(l), c, u_sat) * u_gain + u_lift;
+  vec2 q = v_uv - 0.5;
+  c *= 1.0 - u_vig * dot(q * vec2(1.0, 0.7), q * vec2(1.0, 0.7)) * 2.6;
+  float g = fract(sin(dot(v_uv * 913.7 + floor(u_time * 8.0) * 7.31, vec2(12.9898, 78.233))) * 43758.5453);
+  c += (g - 0.5) * u_grain;
+  c = mix(c, vec3(1.0), u_flash) * (1.0 - u_fade);
+  f_col = vec4(clamp(c, 0.0, 1.0), 1.0);
+}
+"""
+
+
+def _cubo():
+    caras = [((1, 0, 0), (0, 1, 0), (0, 0, 1)), ((-1, 0, 0), (0, 1, 0), (0, 0, -1)),
+             ((0, 1, 0), (0, 0, 1), (1, 0, 0)), ((0, -1, 0), (0, 0, -1), (1, 0, 0)),
+             ((0, 0, 1), (0, 1, 0), (-1, 0, 0)), ((0, 0, -1), (0, 1, 0), (1, 0, 0))]
+    v = []
+    for n, u, w in caras:
+        n, u, w = map(np.array, (n, u, w))
+        c = n * 0.5
+        p = [c - u * 0.5 - w * 0.5, c - u * 0.5 + w * 0.5, c + u * 0.5 + w * 0.5, c + u * 0.5 - w * 0.5]
+        if np.dot(np.cross(p[1] - p[0], p[2] - p[0]), n) < 0:
+            p = p[::-1]
+        for i in (0, 1, 2, 0, 2, 3):
+            v.extend(list(p[i]) + list(n))
+    return np.array(v, dtype="f4")
+
+
+def mira(eye, target, up=(0, 1, 0), roll=0.0):
+    eye, target = np.asarray(eye, float), np.asarray(target, float)
+    f = target - eye
+    f /= np.linalg.norm(f) or 1
+    up = np.asarray(up, float)
+    if roll:
+        r = np.cross(f, up)
+        r /= np.linalg.norm(r)
+        up = up * math.cos(roll) + r * math.sin(roll)
+    s = np.cross(f, up)
+    s /= np.linalg.norm(s) or 1
+    u = np.cross(s, f)
+    m = np.identity(4)
+    m[0, :3], m[1, :3], m[2, :3] = s, u, -f
+    m[:3, 3] = -m[:3, :3] @ eye
+    return m
+
+
+def perspectiva(fov_y_grados, aspecto, cerca=0.05, lejos=120.0):
+    f = 1.0 / math.tan(math.radians(fov_y_grados) / 2)
+    m = np.zeros((4, 4))
+    m[0, 0], m[1, 1] = f / aspecto, f
+    m[2, 2], m[2, 3] = (lejos + cerca) / (cerca - lejos), 2 * lejos * cerca / (cerca - lejos)
+    m[3, 2] = -1
+    return m
+
+
+def ortho(l, r, b, t, n, f):
+    m = np.identity(4)
+    m[0, 0], m[1, 1], m[2, 2] = 2 / (r - l), 2 / (t - b), -2 / (f - n)
+    m[0, 3], m[1, 3], m[2, 3] = -(r + l) / (r - l), -(t + b) / (t - b), -(f + n) / (f - n)
+    return m
+
+
+def _gl(m):
+    return np.ascontiguousarray(m.T, dtype="f4").tobytes()
+
+
+class Renderizador:
+    def __init__(self, ancho=RW, alto=RH, muestras=MSAA, sombra=1024):
+        import moderngl
+        backend = "egl" if sys.platform.startswith("linux") else None
+        self.ctx = moderngl.create_standalone_context(backend=backend) if backend else moderngl.create_standalone_context()
+        self.W, self.H = ancho, alto
+        ctx = self.ctx
+        self.prog = ctx.program(vertex_shader=_VS, fragment_shader=_FS)
+        self.prog_s = ctx.program(vertex_shader=_VS_SOMBRA, fragment_shader=_FS_SOMBRA)
+        self.prog_p = ctx.program(vertex_shader=_VS_POST, fragment_shader=_FS_POST)
+        capas, tiles = texturas.construir()
+        n = capas.shape[0]
+        self.tex = ctx.texture_array((texturas.T, texturas.T, n), 4, capas.tobytes())
+        self.tex.build_mipmaps()
+        self.tex.filter = (moderngl.LINEAR_MIPMAP_LINEAR, moderngl.LINEAR)
+        self.tex.anisotropy = 4.0
+        t = np.ones(64, "f4")
+        t[:len(tiles)] = tiles
+        self.prog["u_tile"].write(t.tobytes())
+        self.vbo = ctx.buffer(_cubo().tobytes())
+        self.ibo = ctx.buffer(reserve=INST * 4 * 4096, dynamic=True)
+        fmt_i = "9f 3f 3f 3f 1f 1f 1f/i"
+        self.vao = ctx.vertex_array(self.prog, [(self.vbo, "3f 3f", "in_pos", "in_nrm"),
+                                                (self.ibo, fmt_i, "i_rot", "i_pos", "i_size", "i_col", "i_layer", "i_emis", "i_uvm")])
+        self.vao_s = ctx.vertex_array(self.prog_s, [(self.vbo, "3f 12x", "in_pos"),
+                                                    (self.ibo, "9f 3f 3f 24x/i", "i_rot", "i_pos", "i_size")])
+        quad = ctx.buffer(np.array([-1, -1, 1, -1, -1, 1, 1, 1], "f4").tobytes())
+        self.vao_p = ctx.vertex_array(self.prog_p, [(quad, "2f", "in_xy")])
+        self.sombra_tex = ctx.depth_texture((sombra, sombra))
+        self.sombra_tex.compare_func = ""
+        self.sombra_tex.repeat_x = self.sombra_tex.repeat_y = False
+        self.fbo_s = ctx.framebuffer(depth_attachment=self.sombra_tex)
+        m = min(muestras, ctx.max_samples)
+        self.fbo_ms = ctx.framebuffer(color_attachments=[ctx.renderbuffer((ancho, alto), 4, samples=m, dtype="f2")],
+                                      depth_attachment=ctx.depth_renderbuffer((ancho, alto), samples=m))
+        self.img = ctx.texture((ancho, alto), 4, dtype="f2")
+        self.fbo_r = ctx.framebuffer(color_attachments=[self.img])
+        self.fbo_out = ctx.framebuffer(color_attachments=[ctx.renderbuffer((ancho, alto), 3)])
+
+    def dibujar(self, inst, cam, amb, post, n_sombra=None):
+        """inst: array float32 [n, INST]; cam: dict eye/target/fov/roll; amb: luces y niebla; post: etalonaje.
+        Devuelve los bytes RGB del fotograma (de abajo arriba: FFmpeg lo voltea con vflip)."""
+        import moderngl
+        ctx = self.ctx
+        n = len(inst)
+        if n * INST * 4 > self.ibo.size:
+            self.ibo.orphan(n * INST * 4 * 2)
+        self.ibo.write(np.ascontiguousarray(inst, "f4").tobytes())
+        # 1) sombras desde la luz principal
+        sd = np.asarray(amb["sol_dir"], float)
+        sd = sd / np.linalg.norm(sd)
+        c = np.asarray(amb.get("centro", (0, 0, 0)), float)
+        r = amb.get("radio", 14.0)
+        lv = mira(c - sd * 30, c, up=(0, 0, 1) if abs(sd[1]) > 0.95 else (0, 1, 0))
+        lvp = ortho(-r, r, -r, r, 1, 60) @ lv
+        self.fbo_s.use()
+        self.fbo_s.clear(depth=1.0)
+        ctx.enable(moderngl.DEPTH_TEST)
+        ctx.disable(moderngl.CULL_FACE)
+        self.prog_s["u_vp"].write(_gl(lvp))
+        self.vao_s.render(moderngl.TRIANGLES, instances=n if n_sombra is None else n_sombra)
+        # 2) escena
+        self.fbo_ms.use()
+        fc = amb["niebla_col"]
+        self.fbo_ms.clear(*fc, 1.0)
+        ctx.enable(moderngl.DEPTH_TEST | moderngl.CULL_FACE)
+        vp = perspectiva(cam.get("fov", 50), self.W / self.H) @ mira(cam["eye"], cam["target"], roll=cam.get("roll", 0.0))
+        p = self.prog
+        p["u_vp"].write(_gl(vp))
+        p["u_lvp"].write(_gl(lvp))
+        p["u_cam"].value = tuple(map(float, cam["eye"]))
+        p["u_sun_dir"].value = tuple(map(float, sd))
+        p["u_sun_col"].value = tuple(amb["sol_col"])
+        p["u_sky"].value = tuple(amb["cielo"])
+        p["u_ground"].value = tuple(amb["suelo"])
+        p["u_fog_col"].value = tuple(fc)
+        p["u_fog_den"].value = float(amb.get("niebla", 0.0))
+        luces = amb.get("luces", [])[:8]
+        p["u_nl"].value = len(luces)
+        lp = np.zeros((8, 4), "f4")
+        lc = np.zeros((8, 3), "f4")
+        for i, (pos, col, radio) in enumerate(luces):
+            lp[i, :3], lp[i, 3], lc[i] = pos, radio, col
+        p["u_lpos"].write(lp.tobytes())
+        p["u_lcol"].write(lc.tobytes())
+        self.tex.use(0)
+        self.sombra_tex.use(1)
+        p["u_tex"].value, p["u_shadow"].value = 0, 1
+        self.vao.render(moderngl.TRIANGLES, instances=n)
+        ctx.copy_framebuffer(self.fbo_r, self.fbo_ms)
+        # 3) etalonaje
+        self.fbo_out.use()
+        ctx.disable(moderngl.DEPTH_TEST | moderngl.CULL_FACE)
+        self.img.use(0)
+        q = self.prog_p
+        q["u_img"].value = 0
+        for k, d in (("u_time", 0.0), ("u_vig", 0.6), ("u_sat", 1.0), ("u_flash", 0.0), ("u_fade", 0.0),
+                     ("u_grain", 0.012), ("u_exp", 1.0)):
+            q[k].value = float(post.get(k[2:], d))
+        q["u_lift"].value = tuple(post.get("lift", (0, 0, 0)))
+        q["u_gain"].value = tuple(post.get("gain", (1, 1, 1)))
+        self.vao_p.render(moderngl.TRIANGLE_STRIP)
+        return self.fbo_out.read(components=3)
+
+
+# ---------------------------------------------------------------- piezas
+def rot_ypr(yaw=0.0, pitch=0.0, roll=0.0):
+    """Rotación: yaw alrededor de Y, pitch alrededor de X, roll alrededor de Z (radianes)."""
+    cy, sy, cp, sp, cr, sr = math.cos(yaw), math.sin(yaw), math.cos(pitch), math.sin(pitch), math.cos(roll), math.sin(roll)
+    ry = np.array([[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]])
+    rx = np.array([[1, 0, 0], [0, cp, -sp], [0, sp, cp]])
+    rz = np.array([[cr, -sr, 0], [sr, cr, 0], [0, 0, 1]])
+    return ry @ rx @ rz
+
+
+def pieza(pos, tam, color, mat="liso", rot=None, emision=0.0, uv=0.0):
+    """Una fila de instancia. color en 0–255 (sRGB) o 0–1."""
+    col = np.asarray(color, float)
+    if col.max() > 1.0:
+        col = col / 255.0
+    r = np.identity(3) if rot is None else rot
+    capa = texturas.capa(mat) if isinstance(mat, str) else int(mat)
+    # el shader lee la mat3 por columnas
+    return np.concatenate([r.T.reshape(-1), pos, tam, col, [capa, emision, uv]]).astype("f4")
+
+
+def apilar(filas):
+    filas = [f for f in filas if f is not None]
+    return np.stack(filas).astype("f4") if filas else np.zeros((0, INST), "f4")
