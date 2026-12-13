@@ -74,9 +74,16 @@ Solo tendría sentido para material que no se pueda regenerar (ahora mismo no ha
 | Pérdida por compresión (v2) | — | SSIM ≥ 0,9935 · PSNR ≥ 42,7 dB · nitidez conservada ≥ 94 % |
 | Nota de la rúbrica | 91,4 | 91,4 (aprobado, 0 caras fuera de cuadro en 12 planos comprobados) |
 
-Noches: en fotogramas de prueba de 5 escenarios nocturnos el brillo medio queda en 46–79, con el tono azul y la luz
-de las lámparas intactos; la media de los vídeos nocturnos completos de la v1 era 37–49 (medidas distintas: la
-comparación en vídeo completo sale con la entrega rehecha).
+Vídeos de noche de la misma entrega (rehechos en GitHub Actions, mismos 6 instantes):
+
+| Medida | RB-0021 v1 → v2 (apagón) | RB-0010 v1 → v2 (noche) |
+| --- | --- | --- |
+| Nitidez media | 58 → 131 | 75 → 146 |
+| Brillo medio | 38 → 69 | 50 → 75 |
+| Píxeles casi negros | 26,5 % → 11,6 % | 12,2 % → 7,0 % |
+| Bloques de compresión | 1,52 → 1,08 | 1,44 → 1,11 |
+
+El tono azul de la noche y la luz de las lámparas se mantienen; lo que cambia es que las caras se leen.
 
 ![Antes y después, 9 s](img/antes_despues_09.0.jpg)
 ![Antes y después, 21 s](img/antes_despues_21.0.jpg)
@@ -84,9 +91,22 @@ comparación en vídeo completo sale con la entrega rehecha).
 Con imagen de síntesis limpia, CRF 14 da ~5 Mbps y la pérdida medida ya es invisible (PSNR > 42 dB), así que el
 bitrate por debajo de la cifra orientativa de YouTube para 1080p60 (12 Mbps) solo se avisa si además baja el SSIM.
 
-## 5. Coste
+## 5. Lo que encontró el nuevo control de encuadre
 
-- Tiempo de render en el contenedor de prueba (2 núcleos, sin GPU): ~11 min por Short de 36 s (antes ~2 min).
-  En GitHub Actions (4 núcleos) los tres vídeos del día caben de sobra en el límite de 150 min. 0 €.
+La primera vez que se rehízo la entrega con la v1.2, el auditor bloqueó RB-0021: en un plano de seguimiento la
+cabeza de Leo quedaba fuera de cuadro (la entrega anterior no se tocó). Arreglos en la cámara:
+
+- El seguimiento gira alrededor de la cabeza del personaje, no del punto de mira que va por delante.
+- El ángulo y la distancia de cada plano se eligen con los personajes a mitad de plano (antes, con el primer
+  fotograma: si alguien andaba o corría, la cámara se quedaba pegada o de lado).
+- Red de seguridad: si la cara en foco se sale del encuadre, el punto de mira se acerca a ella.
+
+Revisados los 22 planes de rodaje fotograma a fotograma: 0 caras fuera de cuadro. La entrega del 14/12 se rehízo
+otra vez y pasó con los tres vídeos (91,4 · 92,9 · 90,8).
+
+## 6. Coste
+
+- Tiempo de render: ~11–14 min por Short de 36 s en el contenedor de prueba (2 núcleos) y ~10 min en GitHub
+  Actions (antes ~2 min). Los tres vídeos del día tardan ~30 min; el límite es 150 min. 0 €.
 
 Herramienta para repetir la comparación: `python herramientas/comparar_versiones.py viejo.mp4 nuevo.mp4 carpeta/`.
