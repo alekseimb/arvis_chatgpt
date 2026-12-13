@@ -13,10 +13,10 @@ import unicodedata
 from . import animacion, camara, escenarios
 from .config import HISTORIAS, NARRADOR
 
-GENEROS = ["terror", "misterio", "traicion", "secreto", "inesperado"]
+GENEROS = ["terror", "misterio", "traicion", "secreto", "inesperado", "humor"]
 EMOCIONES = ["neutral", "feliz", "miedo", "enfado", "sospecha", "sorpresa", "triste", "malvado"]
 SFX = ["notificacion", "puerta", "pasos", "golpe", "trueno", "latido", "cristal", "telefono", "susurro", "campana",
-       "viento", "clic", "risa_lejana", "corazon", "chirrido", "whoosh"]
+       "viento", "clic", "risa_lejana", "corazon", "chirrido", "whoosh", "chapuzon", "monedas", "boing"]
 LUCES = ["parpadeo", "apagon", "enciende", "destello", "linterna"]
 PALABRAS = (80, 170)            # ≈ 35–60 s de voz a 2,7–3 palabras por segundo
 _MARCAS = {}

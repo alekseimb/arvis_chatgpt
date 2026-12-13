@@ -19,7 +19,7 @@ BRAZO = (0.34, 0.82, 0.36)
 CABEZA = 0.64
 CADERA_Y, HOMBRO_Y, CUELLO_Y = 0.85, 1.62, 1.70
 ESTILOS_PELO = ["corto", "largo", "coleta", "pinchos", "rizado", "calvo", "mono"]
-ACCESORIOS = ["gorra", "gafas", "mochila", "capucha", "auriculares", "bigote", "bufanda", "linterna", "movil"]
+ACCESORIOS = ["gorra", "gafas", "mochila", "capucha", "auriculares", "bigote", "bufanda", "linterna", "movil", "gorro", "saco"]
 
 _REPARTO = None
 
@@ -96,14 +96,14 @@ def piezas(pj, estado):
         pie = cadera + Rl @ np.array([0, -PIERNA[1] + 0.07, 0.03])
         out.append(pieza(mundo(pie), sz((0.40, 0.14, 0.46)), pj["zapatos"], "plastico", rot=R @ Rl, uv=2.0))
     # torso
-    out.append(pieza(mundo((0, (CADERA_Y + HOMBRO_Y + 0.08) / 2, 0)), sz(TORSO), pj["camiseta"], "tela", rot=R, uv=2.0))
+    out.append(pieza(mundo((0, (CADERA_Y + HOMBRO_Y + 0.08) / 2, 0)), sz(TORSO), pj["camiseta"], pj.get("estampado", "tela"), rot=R, uv=2.0))
     # brazos
     linterna = estado.get("linterna") or "linterna" in pj.get("accesorios", [])
     for lado, (adel, abre) in ((-1, p["bi"]), (1, p["bd"])):
         Ra = rot_ypr(0, -adel, lado * abre)
         hombro = np.array([lado * 0.58, HOMBRO_Y, 0])
         centro = hombro + Ra @ np.array([0, -BRAZO[1] / 2 + 0.05, 0])
-        out.append(pieza(mundo(centro), sz((BRAZO[0], BRAZO[1] - 0.22, BRAZO[2])), pj["camiseta"], "tela", rot=R @ Ra, uv=2.0))
+        out.append(pieza(mundo(centro), sz((BRAZO[0], BRAZO[1] - 0.22, BRAZO[2])), pj["camiseta"], pj.get("estampado", "tela"), rot=R @ Ra, uv=2.0))
         mano = hombro + Ra @ np.array([0, -BRAZO[1] + 0.13, 0])
         out.append(pieza(mundo(mano), sz((0.32, 0.24, 0.34)), pj["piel"], "plastico", rot=R @ Ra, uv=2.0))
         if lado == 1 and linterna:
@@ -148,6 +148,14 @@ def piezas(pj, estado):
             out.append(pieza(cabeza + Rh @ np.array([0, -0.13 * e, h + 0.02]), (0.3 * e, 0.07 * e, 0.04), acc, "tela", rot=Rh, uv=2.0))
         elif a == "mochila":
             out.append(pieza(mundo((0, 1.28, -0.33)), sz((0.6, 0.62, 0.24)), acc, "tela", rot=R, uv=2.0))
+        elif a == "gorro":       # gorro de lana ceñido
+            out.append(pieza(cabeza + Rh @ np.array([0, h - 0.02, -0.01]), (0.72 * e, 0.34 * e, 0.72 * e), acc, "tela", rot=Rh, uv=2.0,
+                             redondeo=0.14 * e))
+            out.append(pieza(cabeza + Rh @ np.array([0, h - 0.14 * e, 0]), (0.74 * e, 0.09 * e, 0.74 * e), acc, "tela", rot=Rh, uv=2.0))
+        elif a == "saco":        # saco del botín a la espalda
+            out.append(pieza(mundo((0.05, 1.3, -0.42)), sz((0.62, 0.78, 0.46)), (214, 190, 140), "tela", rot=R, uv=2.0,
+                             redondeo=0.2 * e))
+            out.append(pieza(mundo((0.05, 1.74, -0.42)), sz((0.18, 0.14, 0.18)), (180, 150, 100), "tela", rot=R, uv=2.0))
         elif a == "bufanda":
             out.append(pieza(mundo((0, 1.66, 0)), sz((0.86, 0.14, 0.5)), acc, "tela", rot=R, uv=2.0))
     # aristas redondeadas en todo el cuerpo (plástico de juguete, como en las animaciones de juegos de bloques)

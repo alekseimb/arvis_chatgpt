@@ -23,7 +23,7 @@ CARA_FRACCION = 0.78   # parte de la cabeza que ocupa la cara pintada (rasgos m√
 _VS = """
 #version 330
 uniform mat4 u_vp;
-uniform float u_tile[64];
+uniform float u_tile[128];
 in vec3 in_pos; in vec3 in_nrm;
 in mat3 i_rot; in vec3 i_pos; in vec3 i_size; in vec3 i_col; in float i_layer; in float i_emis; in float i_uvm; in float i_rad;
 out vec3 v_wpos; out vec3 v_n; out vec2 v_uv; out vec3 v_col; out vec3 v_lp; out vec3 v_ln;
@@ -301,7 +301,7 @@ class Renderizador:
         self.tex.build_mipmaps()
         self.tex.filter = (moderngl.LINEAR_MIPMAP_LINEAR, moderngl.LINEAR)
         self.tex.anisotropy = 4.0
-        t = np.ones(64, "f4")
+        t = np.ones(128, "f4")
         t[:len(tiles)] = tiles
         self.prog["u_tile"].write(t.tobytes())
         self.vbo = ctx.buffer(_cubo().tobytes())

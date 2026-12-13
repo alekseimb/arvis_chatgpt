@@ -17,9 +17,10 @@ MATERIALES = {
     "moqueta": 2.0, "papel": 1.5, "metal": 1.0, "tierra": 3.0, "tela": 1.0, "hojas": 1.5,
     "asfalto": 4.0, "pizarra": 2.0, "ventana": 1.0, "taquilla": 1.0, "corteza": 1.0, "azulejo": 0.8,
     "plastico": 2.0, "pelo": 0.6, "vaquero": 0.5, "adoquin": 1.3, "estuco": 2.5, "teja": 1.2,
+    "marmol": 2.0, "rayas": 0.5, "agua": 2.0, "billetes": 0.4,
 }
 EXPRESIONES = ["neutral", "feliz", "habla", "miedo", "enfado", "sospecha", "sorpresa", "cerrados", "triste", "malvado"]
-ESTILOS_CARA = ["redondos", "pestanas", "serios", "brillo"]
+ESTILOS_CARA = ["redondos", "pestanas", "serios", "brillo", "antifaz"]
 
 
 def capa(nombre):
@@ -67,6 +68,22 @@ def _material(nombre, k):
     if nombre in ("baldosa", "azulejo"):
         v = 0.86 + 0.1 * r
         v[((x * 2) % 1 < 0.03) | ((y * 2) % 1 < 0.03)] = 0.55
+        return _gris(v)
+    if nombre == "marmol":      # blanco con vetas grises
+        vet = np.abs(np.sin((x * 3 + y * 1.5) * np.pi * 2 + 6 * _ruido(escala=4, octavas=4, semilla=k)))
+        v = 0.9 + 0.08 * r - 0.22 * (vet < 0.05)
+        v[((x * 2) % 1 < 0.008) | ((y * 2) % 1 < 0.008)] = 0.7
+        return _gris(v)
+    if nombre == "rayas":       # camiseta de rayas (la de los ladrones de dibujos)
+        v = np.where((y * 4) % 1 < 0.5, 0.12, 0.97)
+        return _gris(v)
+    if nombre == "agua":        # agua de piscina: ondas claras sobre fondo
+        v = 0.75 + 0.25 * np.abs(np.sin((x * 6 + 1.8 * _ruido(escala=3, octavas=3, semilla=k)) * np.pi))
+        return _gris(v)
+    if nombre == "billetes":    # fajo de billetes visto de lado
+        v = np.full((T, T), 0.85)
+        v[(y * 16) % 1 < 0.18] = 0.6
+        v[(x > 0.35) & (x < 0.65) & ((y * 16) % 1 > 0.3)] = 0.95
         return _gris(v)
     if nombre == "adoquin":     # piedras redondeadas en hileras (calle de pueblo)
         fila = (y * 8).astype(int)
@@ -170,6 +187,27 @@ def _cara(estilo, expr):
             c.fill()
 
     rx, ry = (15, 21) if estilo != "serios" else (12, 15)
+    if estilo == "antifaz":     # antifaz negro con agujeros para los ojos (se dibuja antes que ellos)
+        c.set_fill_rule(cairo.FILL_RULE_EVEN_ODD)
+        x0, x1 = 128 - sep - rx - 26, 128 + sep + rx + 26
+        y0, y1 = ojo_y - ry - 12, ojo_y + ry + 12
+        rr = 16
+        c.new_path()
+        c.arc(x0 + rr, y0 + rr, rr, math.pi, 1.5 * math.pi)
+        c.arc(x1 - rr, y0 + rr, rr, 1.5 * math.pi, 0)
+        c.arc(x1 - rr, y1 - rr, rr, 0, 0.5 * math.pi)
+        c.arc(x0 + rr, y1 - rr, rr, 0.5 * math.pi, math.pi)
+        c.close_path()
+        for lado in (-1, 1):
+            c.new_sub_path()
+            c.save()
+            c.translate(128 + lado * sep, ojo_y)
+            c.scale(rx + 9, ry + 8)
+            c.arc(0, 0, 1, 0, 2 * math.pi)
+            c.restore()
+        c.set_source_rgb(0.06, 0.06, 0.08)
+        c.fill()
+        c.set_fill_rule(cairo.FILL_RULE_WINDING)
     if expr in ("miedo", "sorpresa"):
         rx, ry = rx + 4, ry + 6
     if expr == "sospecha":

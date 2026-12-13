@@ -1,0 +1,65 @@
+name: ARVIS ROBLOX · Shorts a demanda
+
+# Monta historias concretas (las ideas que Aleksei manda por el chat) en paralelo, una por máquina, y deja cada
+# vídeo con su portada y su informe de calidad como artefacto del flujo. No publica nada y no toca las entregas diarias.
+on:
+  workflow_dispatch:
+    inputs:
+      historias:
+        description: 'Lista JSON de historias, p. ej. ["RB-0022","RB-0024"]'
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  montar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        id: ${{ fromJSON(inputs.historias) }}
+    env:
+      ARVIS_ROBLOX_CACHE: ${{ github.workspace }}/.cache_arvis
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Sistema (OpenGL por software, FFmpeg con libass y rubberband)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg libegl1 libgl1-mesa-dri libgbm1 libcairo2 > /dev/null
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Paquetes de Python
+        run: pip install -q -r requirements.txt
+
+      - name: Caché de modelos de voz y tipografía (solo lectura)
+        uses: actions/cache/restore@v4
+        with:
+          path: .cache_arvis
+          key: arvis-roblox-v1-${{ github.run_id }}
+          restore-keys: arvis-roblox-v1-
+
+      - name: Montar y puntuar
+        run: |
+          set +e
+          python -m arvis_roblox.produccion historia "${{ matrix.id }}" --salida "out/${{ matrix.id }}"
+          echo "Código: $?"
+          ls -la "out/${{ matrix.id }}"
+
+      - name: Guardar el vídeo
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.id }}
+          retention-days: 30
+          path: |
+            out/${{ matrix.id }}/${{ matrix.id }}.mp4
+            out/${{ matrix.id }}/portada.jpg
+            out/${{ matrix.id }}/calidad.json
+            out/${{ matrix.id }}/montaje.json

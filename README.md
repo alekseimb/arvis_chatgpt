@@ -25,6 +25,9 @@ etiquetado. Antes de entregar, el QUALITY AUDITOR compara el MP4 con fotogramas 
 nitidez, bloques) y comprueba que la cara del personaje en foco está dentro del encuadre. Detalle y comparación
 antes/después en [`docs/MEJORAS_VISUALES.md`](docs/MEJORAS_VISUALES.md).
 
+Estilo v1.3: el de las animaciones de juegos de bloques (cielo azul con nubes, pueblo de colores con banderines,
+personajes de plástico con la cabeza redondeada y subtítulos de una palabra), con personajes y escenarios propios.
+
 ## Cada día
 
 El flujo `.github/workflows/produccion-diaria.yml` se lanza a las 20:11, 23:37 y 04:23 (Madrid). La primera ejecución

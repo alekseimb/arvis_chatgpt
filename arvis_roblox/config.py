@@ -22,7 +22,7 @@ ZONA = "Europe/Madrid"
 UMBRAL = 85                       # nota mínima para entregar un vídeo
 LUFS = -14.0
 # exportación para subir a YouTube (recomendación de YouTube para 1080p60 SDR: ≈12 Mbps, BT.709)
-CRF = 14
+CRF = 12
 PRESET = "slow"
 BITRATE_MIN_MBPS = 6.0              # solo avisa si además la imagen medida pierde calidad (SSIM < 0,99)
 

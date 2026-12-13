@@ -8,7 +8,7 @@ un beat con `"giro": true` y un final que cierra (mejor con pregunta o frase que
 {
   "id": "RB-0016",
   "titulo": "Título para YouTube (sin la palabra Roblox)",
-  "genero": "terror | misterio | traicion | secreto | inesperado",
+  "genero": "terror | misterio | traicion | secreto | inesperado | humor",
   "portada": "Frase de 5 palabras como mucho",
   "personajes": ["leo", "mia"],
   "escenas": [
@@ -34,7 +34,7 @@ un beat con `"giro": true` y un final que cierra (mejor con pregunta o frase que
 | --- | --- |
 | `voz` | `narrador` o el id de un personaje que esté en la escena |
 | `texto` | Lo que se dice (≤ 170 caracteres) |
-| `accion` | `{personaje: acción}`: quieto, habla, camina, corre, asustado, mira, senala, agacha, cae, salta, saluda, brazos_cruzados, sienta, rie, tapa_cara, tiembla, escucha, susurra |
+| `accion` | `{personaje: acción}`: quieto, habla, camina, corre, asustado, mira, senala, agacha, cae, salta, saluda, brazos_cruzados, sienta, rie, tapa_cara, tiembla, escucha, susurra, frota (se frota las manos), mira_suelo |
 | `mover` | `{personaje: marca}`: va andando (o corriendo si su acción es `corre`) a esa marca |
 | `aparece` / `desaparece` | `["pj@marca"]` / `["pj"]` |
 | `emocion` | Cara de quien habla (o del `foco` si habla el narrador): neutral, feliz, miedo, enfado, sospecha, sorpresa, triste, malvado |
@@ -42,7 +42,7 @@ un beat con `"giro": true` y un final que cierra (mejor con pregunta o frase que
 | `foco` | A quién mira la cámara cuando habla el narrador |
 | `plano` | Opcional: general, medio, primer_plano, dos, hombro, contrapicado, picado, revelacion, seguimiento, detalle, pov, orbita |
 | `detalle` | Marca a la que mira un plano `detalle` |
-| `sfx` | notificacion, puerta, pasos, golpe, trueno, latido, cristal, telefono, susurro, campana, viento, clic, risa_lejana, corazon, chirrido, whoosh |
+| `sfx` | notificacion, puerta, pasos, golpe, trueno, latido, cristal, telefono, susurro, campana, viento, clic, risa_lejana, corazon, chirrido, whoosh, chapuzon, monedas, boing |
 | `luz` | parpadeo, apagon, enciende, destello (relámpago), linterna |
 | `pausa` | Segundos de silencio extra después del beat |
 | `rotulo` | Mensaje grande en pantalla (≤ 40 caracteres) durante el beat; sustituye a los subtítulos de ese beat |
@@ -56,7 +56,8 @@ un beat con `"giro": true` y un final que cierra (mejor con pregunta o frase que
 ## Personajes (datos/personajes.json)
 
 leo · mia · dani · sofi · ruiz (conserje) · carla (hermana de Leo) · sombra (figura sin rostro) ·
-npc_portal y npc_esquina (NPC de la ciudad, ropa gris igual, voz seria) · alex (jugador con auriculares).
+npc_portal y npc_esquina (NPC de la ciudad, ropa gris igual, voz seria) · alex (jugador con auriculares) ·
+kevin (ladrón: antifaz, gorro, camiseta de rayas y saco) · dueno (millonario en bata y bigote).
 
 ## Escenarios y sus marcas
 
@@ -68,6 +69,8 @@ npc_portal y npc_esquina (NPC de la ciudad, ropa gris igual, voz seria) · alex 
 | bosque | camino_lejos, camino, claro, entrada, cabana, arboles, centro |
 | hospital | fondo, camilla, medio, entrada, pasillo, puerta, centro |
 | sotano | escalera, caldera, cajas, estanteria, centro, fondo |
+| mansion | puerta, centro, diamantes, billetes, ante_caja, caja_fuerte (dentro de la cámara acorazada), ventana, fondo |
+| jardin | entrada, camino, coches, piscina, borde_piscina, puerta, porche, junto_puerta, ventana, centro |
 | salon | sofa, tele, ventana, puerta, centro |
 | calle | acera, acera_lejos, coche, cruce, portal, centro, entrada, acera_portal, esquina, detras |
 | parque | camino_lejos, camino, banco, entrada, columpio, centro |

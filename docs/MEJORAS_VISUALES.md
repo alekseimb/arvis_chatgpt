@@ -110,3 +110,22 @@ otra vez y pasó con los tres vídeos (91,4 · 92,9 · 90,8).
   Actions (antes ~2 min). Los tres vídeos del día tardan ~30 min; el límite es 150 min. 0 €.
 
 Herramienta para repetir la comparación: `python herramientas/comparar_versiones.py viejo.mp4 nuevo.mp4 carpeta/`.
+
+## 7. Estilo visual v1.3 (13/12/2026, referencia de Aleksei)
+
+Aleksei mandó una captura de un Short de animación de juego de bloques como referencia de estilo: día soleado,
+cielo azul con nubes, calle de pueblo de colores con banderines y montañas, personajes de plástico con la cabeza
+redondeada y subtítulos de una palabra, grandes, en blanco con borde negro. Se ha llevado al motor propio con
+personajes y escenarios originales (sin avatares, nombre ni logotipo de Roblox):
+
+- **Personajes:** todas las piezas con aristas redondeadas (radio en el propio vértice, malla subdividida solo para
+  ellas); cabeza de 0,64 m con 16 cm de radio, casi un cilindro; la cara se pinta sobre la cabeza con una proyección
+  frontal (sigue la curva y ocupa el 78 % de la cabeza: rasgos más pequeños).
+- **Cielo:** cúpula de 220 m con degradado, nubes procedurales, sol y halo de día; estrellas de noche; atardecer
+  cálido. Solo en exteriores (calle, parque, bosque).
+- **Calle:** adoquines, casas enlucidas de colores con entramado de madera, ventanas con marco blanco y
+  contraventanas, jardineras con flores, tejados de teja a dos aguas, chimeneas, toldos, cuatro cuerdas de banderines
+  de colores, calle más larga (76 m) y montes al fondo sobre un campo de hierba. Las marcas no cambian.
+- **Subtítulos:** Poppins Black (SIL OFL, de google/fonts) a 160 px, una palabra cada vez (las palabras cortas van
+  con la siguiente), blanco con borde negro, con un pequeño «salto» al aparecer; el nombre de quien habla, encima.
+- Coste de render: parecido (las piezas redondeadas son pocas por fotograma). 0 €.

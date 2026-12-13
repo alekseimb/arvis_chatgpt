@@ -6,7 +6,7 @@ extremidad va hacia delante; «abre» positivo = el brazo se separa del cuerpo. 
 import math
 
 ACCIONES = ["quieto", "habla", "camina", "corre", "asustado", "mira", "senala", "agacha", "cae", "salta",
-            "saluda", "brazos_cruzados", "sienta", "rie", "tapa_cara", "tiembla", "escucha", "susurra"]
+            "saluda", "brazos_cruzados", "sienta", "rie", "tapa_cara", "tiembla", "escucha", "susurra", "frota", "mira_suelo"]
 EN_MOVIMIENTO = {"camina": 1.25, "corre": 3.2}     # metros por segundo
 
 
@@ -86,6 +86,16 @@ def pose(accion, t, fase=0.0, intensidad=1.0):
         p["bob"] += 0.012 * math.sin(tt * 34)
         p["bi"], p["bd"] = [0.25, -0.25], [0.25, -0.25]
         p["cab_yaw"] = 0.05 * math.sin(tt * 27)
+    elif a == "frota":         # se frota las manos (el «¡je, je!» de los villanos de dibujos)
+        g = math.sin(tt * 2 * math.pi * 3.2)
+        p["bi"], p["bd"] = [1.25 + 0.08 * g, -0.38 + 0.06 * g], [1.25 - 0.08 * g, -0.38 - 0.06 * g]
+        p["cab_pitch"] = 0.06
+        p["bob"] += 0.01 * abs(g)
+    elif a == "mira_suelo":    # cabizbajo, hombros caídos
+        p["cab_pitch"] = 0.42
+        p["inclina"] = 0.08
+        p["bi"], p["bd"] = [0.08, 0.02], [0.08, 0.02]
+        p["cab_yaw"] *= 0.3
     elif a == "escucha":
         p["cab_yaw"] = 0.25
         p["cab_pitch"] = 0.05

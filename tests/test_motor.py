@@ -231,3 +231,23 @@ def test_mensaje_y_camara_fija(banco, rep, tmp_path):
     mala["escenas"][1]["beats"][1]["voz"] = "narrador"
     err = " ".join(historias.validar(mala, rep)[0])
     assert "cámara" in err and "mensaje" in err
+
+
+# ---------------------------------------------------------------- estilo v1.3 y humor (RB-0024)
+def test_estilo_y_escenarios_nuevos(banco, rep):
+    from arvis_roblox import audio
+    for n in ("mansion", "jardin"):
+        e = escenarios.crear(n, "noche", 1)
+        cast, extra = e.piezas()
+        assert len(cast) > 40 and cast.shape[1] == render.INST
+    e = escenarios.crear("calle", "dia", 1)
+    _, extra = e.piezas()
+    assert any(f[20] == 5 for f in extra)                    # cúpula del cielo en exteriores
+    filas = personajes.piezas(rep["kevin"], {"pos": (0, 0), "yaw": 0, "pose": animacion.pose("frota", 0.3)})
+    assert any(f[20] == 4 and f[21] > 0 for f in filas)     # cabeza redondeada con cara pintada
+    h = next(x for x in banco if x["id"] == "RB-0024")
+    assert historias.validar(h, rep)[0] == []
+    m = audio.musica("humor", 6.0, 3, 4.0)
+    assert np.isfinite(m).all() and np.abs(m).max() > 0.05
+    for s in ("chapuzon", "monedas", "boing"):
+        assert np.abs(audio.sfx(s, np.random.default_rng(1))).max() > 0.05

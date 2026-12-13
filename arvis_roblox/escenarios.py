@@ -12,7 +12,7 @@ import numpy as np
 
 from .render import apilar, pieza, rot_ypr
 
-ESCENARIOS = ["dormitorio", "pasillo", "aula", "bosque", "hospital", "sotano", "salon", "calle", "parque"]
+ESCENARIOS = ["dormitorio", "pasillo", "aula", "bosque", "hospital", "sotano", "salon", "calle", "parque", "mansion", "jardin"]
 VARIANTES = ["dia", "tarde", "noche", "apagon"]
 
 
@@ -486,6 +486,165 @@ def _parque(e, rng, v):
 
 _CONSTRUCTORES = {"dormitorio": _dormitorio, "pasillo": _pasillo, "aula": _aula, "bosque": _bosque,
                   "hospital": _hospital, "sotano": _sotano, "salon": _salon, "calle": _calle, "parque": _parque}
+
+
+# ------------------------------------------------------------------ añadidos el 13/12/2026 (historia de humor RB-0024)
+ORO = (236, 190, 70)
+
+
+def _mansion(e, rng, v):
+    """Salón de una mansión de lujo: suelo de mármol, columnas, vitrinas con diamantes, fajos de billetes y lingotes,
+    lámpara de araña y, al fondo, la puerta redonda abierta de la caja fuerte con su cámara."""
+    noche = _ambiente(e, "noche" if v == "dia" else v)
+    an, fo, al = 10.0, 9.0, 3.6
+    habitacion(e, an, fo, al, (238, 236, 232), (240, 228, 200), "marmol", "estuco", techo=(245, 238, 222))
+    for sx in (-1, 1):                       # columnas y molduras doradas
+        for z in (-2.6, 1.6):
+            e.caja((sx * 4.4, al / 2, z), (0.5, al, 0.5), (250, 246, 236), "marmol", redondeo=0.08)
+            e.caja((sx * 4.4, 0.12, z), (0.66, 0.24, 0.66), ORO, "metal", emision=0.1)
+    e.caja((0, al - 0.12, -fo / 2 + 0.06), (an, 0.16, 0.08), ORO, "metal", emision=0.15)
+    e.caja((0, 0.012, 0.6), (4.6, 0.02, 3.4), (150, 30, 40), "moqueta")                      # alfombra roja
+    # caja fuerte al fondo: cámara de acero hueca (se puede entrar) con la puerta redonda abierta
+    acero, zc, w, h, d = (150, 156, 166), -3.3, 2.6, 2.5, 2.1
+    e.caja((0, h / 2, zc - d / 2), (w, h, 0.16), acero, "metal")                               # fondo
+    for sx in (-1, 1):
+        e.caja((sx * w / 2, h / 2, zc), (0.16, h, d), acero, "metal")                          # lados
+    e.caja((0, h, zc), (w + 0.16, 0.16, d), acero, "metal")                                    # techo
+    e.caja((0, 0.02, zc), (w, 0.04, d), (120, 124, 132), "metal")                              # suelo
+    e.caja((0, h - 0.1, zc + d / 2), (w + 0.16, 0.2, 0.18), (120, 126, 136), "metal")          # dintel
+    e.caja((w / 2 + 0.75, 1.15, zc + d / 2 + 0.75), (1.9, 1.9, 0.32), (176, 182, 190), "metal", yaw=-1.25, redondeo=0.9)
+    e.caja((w / 2 + 1.05, 1.15, zc + d / 2 + 1.25), (0.55, 0.07, 0.08), (210, 210, 220), "metal", yaw=-1.25)
+    for k in range(3):                         # dentro: lingotes y fajos
+        e.caja((-0.7 + k * 0.7, 0.14, zc - 0.55), (0.45, 0.2, 0.26), ORO, "metal", emision=0.25)
+        e.caja((-0.7 + k * 0.7, 0.36, zc - 0.55), (0.4, 0.22, 0.2), (110, 170, 100), "billetes")
+    e.luz((0, h - 0.4, zc), (1.1, 1.0, 0.85), 3.0)
+    # vitrinas con diamantes
+    for sx in (-1, 1):
+        x = sx * 2.9
+        e.caja((x, 0.5, -1.8), (0.9, 1.0, 0.9), (30, 30, 36), "madera", redondeo=0.04)
+        e.caja((x, 1.0, -1.8), (0.84, 0.04, 0.84), ORO, "metal", emision=0.2)
+        for d in range(3):
+            e.caja((x - 0.22 + d * 0.22, 1.13, -1.8), (0.15, 0.15, 0.15), (140, 230, 255), "liso", yaw=0.785,
+                   emision=0.75, roll=0.785)
+        e.luz((x, 1.8, -1.8), (0.5, 0.9, 1.2), 2.2)
+    # mesa con fajos de billetes y monedas
+    e.caja((-3.2, 0.42, 1.9), (1.8, 0.08, 1.0), (90, 50, 30), "madera")
+    for sx in (-1, 1):
+        e.caja((-3.2 + sx * 0.75, 0.2, 1.9), (0.1, 0.4, 0.8), (70, 40, 25), "madera")
+    for k in range(6):
+        e.caja((-3.8 + (k % 3) * 0.45, 0.53 + (k // 3) * 0.14, 1.75), (0.36, 0.13, 0.2), (120, 185, 110), "billetes")
+    # cuadro, sofá de terciopelo y ventana grande lateral (por la que salta)
+    e.caja((-2.6, 2.1, -fo / 2 + 0.03), (1.6, 1.1, 0.04), (60, 90, 140), "liso")
+    e.caja((-2.6, 2.1, -fo / 2 + 0.02), (1.8, 1.3, 0.03), ORO, "metal", emision=0.1)
+    e.caja((2.9, 0.35, 2.6), (2.4, 0.7, 0.9), (120, 30, 60), "tela", redondeo=0.12)
+    e.caja((2.9, 0.8, 3.0), (2.4, 0.8, 0.25), (120, 30, 60), "tela", redondeo=0.1)
+    ventana(e, an / 2 + 0.02, 1.7, 0.4, 2.2, 2.2, noche, yaw=math.pi / 2)
+    puerta(e, -an / 2 - 0.02, -0.4, math.pi / 2, color=(240, 236, 226))
+    # lámpara de araña
+    e.caja((0, al - 0.45, 0.3), (0.9, 0.5, 0.9), (255, 236, 180), "liso", emision=0.8, redondeo=0.25)
+    for k in range(8):
+        a = k * math.pi / 4
+        e.caja((0.6 * math.cos(a), al - 0.75, 0.3 + 0.6 * math.sin(a)), (0.08, 0.2, 0.08), (220, 240, 255), "liso", emision=0.6)
+    e.luz((0, al - 0.9, 0.3), (1.9, 1.6, 1.15), 9.0)
+    e.luz((-3.2, 2.0, 1.9), (0.9, 0.75, 0.5), 4.0)
+    e.lim = (-an / 2 + 0.35, an / 2 - 0.35, -fo / 2 + 0.35, fo / 2 - 0.35, al - 0.2)
+    e.marca("puerta", -4.2, -0.4, -math.pi / 2)
+    e.marca("centro", 0.0, 0.8, math.pi)
+    e.marca("diamantes", -2.0, -0.9, math.pi)
+    e.marca("billetes", -3.2, 1.1, 0.0)
+    e.marca("caja_fuerte", 0.0, -3.3, 0.0)                # dentro de la cámara acorazada
+    e.marca("ante_caja", 0.0, -1.4, math.pi)
+    e.marca("ventana", 4.0, 0.4, -math.pi / 2)
+    e.marca("fondo", 0.6, 3.6, math.pi)
+    e.planos = [((3.9, 2.4, 3.9), (-1.0, 1.0, -2.5)), ((-3.9, 2.6, 3.7), (1.0, 1.0, -2.6))]
+    e.sonido = "zumbido"
+
+
+def _coche(e, rng, x, z, color, yaw=0.0):
+    """Deportivo de lujo: carrocería baja y redondeada, cabina tintada, ruedas y faros."""
+    c, s_ = math.cos(yaw), math.sin(yaw)
+    def P(dx, dz):
+        return (x + dx * c + dz * s_, z - dx * s_ + dz * c)
+    px, pz = P(0, 0)
+    e.caja((px, 0.48, pz), (1.9, 0.55, 4.3), color, "metal", yaw=yaw, redondeo=0.22)
+    qx, qz = P(0, -0.2)
+    e.caja((qx, 0.92, qz), (1.6, 0.42, 1.9), (30, 36, 46), "ventana", yaw=yaw, emision=0.1, redondeo=0.16)
+    for dx in (-0.92, 0.92):
+        for dz in (-1.35, 1.4):
+            rx, rz = P(dx, dz)
+            e.caja((rx, 0.33, rz), (0.26, 0.66, 0.66), (20, 20, 22), "liso", yaw=yaw, redondeo=0.12)
+    for dx in (-0.6, 0.6):
+        fx, fz = P(dx, 2.12)
+        e.caja((fx, 0.6, fz), (0.36, 0.12, 0.06), (255, 250, 220), "liso", yaw=yaw, emision=0.9)
+
+
+def _jardin(e, rng, v):
+    """Jardín de la mansión de noche: fachada blanca con ventanas encendidas y puerta, piscina iluminada, dos
+    deportivos, setos, farolillos y palmeras."""
+    noche = _ambiente(e, v, interior=False)
+    e.caja((0, -0.16, 0), (200, 0.2, 200), (70, 120, 60) if not noche else (36, 62, 42), "cesped")
+    e.caja((0, -0.1, 3.0), (2.0, 0.2, 14.0), (225, 215, 200), "baldosa")                  # camino de entrada
+    # fachada
+    ancho, alto, zf = 18.0, 7.0, -9.0
+    e.caja((0, alto / 2, zf - 3.0), (ancho, alto, 6.0), (246, 242, 234), "estuco")
+    e.caja((0, alto + 0.25, zf - 3.0), (ancho + 0.8, 0.5, 6.8), (90, 90, 100), "pizarra")
+    for x in (-6.5, -3.5, 3.5, 6.5):
+        for y in (1.8, 4.8):
+            lit = noche and rng.random() < 0.6
+            e.caja((x, y, zf + 0.02), (1.4, 1.6, 0.06), (255, 214, 150) if lit else (60, 80, 120), "ventana",
+                   emision=0.85 if lit else 0.15)
+            e.caja((x, y, zf + 0.01), (1.6, 1.8, 0.03), (250, 250, 246), "liso")
+    for sx in (-1, 1):
+        e.caja((sx * 1.4, 1.7, zf + 0.35), (0.4, 3.4, 0.4), (250, 248, 240), "marmol", redondeo=0.1)   # columnas
+    e.caja((0, 3.5, zf + 0.6), (3.6, 0.25, 1.6), (250, 248, 240), "marmol")
+    e.caja((0, 1.15, zf + 0.04), (1.5, 2.3, 0.1), (110, 70, 45), "madera")                 # puerta (cerrada)
+    e.caja((0.5, 1.15, zf + 0.12), (0.1, 0.1, 0.12), ORO, "metal", emision=0.2)
+    e.caja((0, 2.6, zf + 0.3), (0.3, 0.3, 0.3), (255, 230, 170), "liso", emision=1.0 if noche else 0.2)
+    if noche:
+        e.luz((0, 2.4, zf + 1.0), (1.6, 1.25, 0.8), 6.0)
+    # piscina iluminada
+    px, pz, pan, pfo = 3.6, -1.0, 3.6, 6.0
+    e.caja((px, -0.02, pz), (pan + 0.7, 0.12, pfo + 0.7), (235, 232, 225), "baldosa")     # borde
+    e.caja((px, 0.05, pz), (pan, 0.06, pfo), (70, 200, 235), "agua", emision=0.55 if noche else 0.25)
+    if noche:
+        e.luz((px, 0.6, pz), (0.3, 0.9, 1.3), 5.0)
+    e.caja((px + pan / 2 + 0.2, 0.9, pz + pfo / 2 - 0.4), (0.06, 1.8, 0.06), (220, 220, 225), "metal")   # escalerilla
+    # deportivos
+    _coche(e, rng, -4.2, -2.6, (230, 40, 40), yaw=0.25)
+    _coche(e, rng, -6.8, 1.0, (250, 200, 30), yaw=-0.15)
+    # setos, farolillos y palmeras
+    for x in (-8.5, 8.5):
+        for z in np.arange(-6, 9, 3.0):
+            e.caja((x, 0.55, z), (1.0, 1.1, 2.6), (50, 110, 55), "hojas", redondeo=0.35)
+    for x, z in ((-1.6, 6.0), (1.6, 6.0), (-1.6, 1.0), (1.6, -4.0)):
+        e.caja((x, 0.45, z), (0.12, 0.9, 0.12), (40, 40, 44), "metal")
+        e.caja((x, 0.98, z), (0.24, 0.22, 0.24), (255, 226, 160), "liso", emision=0.9 if noche else 0.2)
+    if noche:
+        e.luz((-1.6, 1.1, 3.5), (1.1, 0.85, 0.5), 5.0)
+    for x, z in ((7.0, -6.0), (-8.0, -6.5), (8.0, 6.5)):
+        alto_p = rng.uniform(4.5, 6.0)
+        e.caja((x, alto_p / 2, z), (0.32, alto_p, 0.32), (130, 100, 70), "corteza")
+        for k in range(5):
+            a = k * 2 * math.pi / 5
+            e.caja((x + 0.9 * math.cos(a), alto_p, z + 0.9 * math.sin(a)), (1.9, 0.1, 0.5), (60, 140, 60), "hojas",
+                   yaw=-a, roll=-0.35)
+    e.lim = (-8.0, 8.0, -8.3, 10.0, 7)
+    e.marca("entrada", 0.0, 8.5, math.pi)
+    e.marca("camino", 0.0, 3.0, math.pi)
+    e.marca("coches", -2.6, -0.6, math.pi / 2)
+    e.marca("piscina", px, pz, math.pi)
+    e.marca("borde_piscina", px - pan / 2 - 0.7, pz + 0.6, math.pi / 2)
+    e.marca("puerta", 0.0, zf + 1.2, 0.0)
+    e.marca("porche", 0.6, zf + 2.4, math.pi)
+    e.marca("junto_puerta", 2.3, zf + 1.5, -math.pi / 2)
+    e.marca("ventana", 5.8, zf + 1.4, 0.0)
+    e.marca("centro", 0.6, 1.5, math.pi)
+    e.planos = [((-3.0, 3.2, 8.5), (1.0, 0.6, -3.0)), ((6.5, 2.6, 5.5), (-1.0, 0.8, -5.0))]
+    e.amb["radio"] = 16.0
+    e.sonido = "grillos" if noche else "pajaros"
+
+
+_CONSTRUCTORES.update({"mansion": _mansion, "jardin": _jardin})
 
 
 def crear(nombre, variante="noche", semilla=0):

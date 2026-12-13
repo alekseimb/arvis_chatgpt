@@ -1,0 +1,260 @@
+{
+ "id": "RB-0024",
+ "titulo": "😂 El ladrón más tonto de la historia",
+ "genero": "humor",
+ "portada": "El ladrón más tonto",
+ "origen": "Idea de Aleksei (13/12/2026), adaptada por ARVIS",
+ "personajes": [
+  "kevin",
+  "dueno"
+ ],
+ "escenas": [
+  {
+   "escenario": "jardin",
+   "variante": "noche",
+   "posiciones": {
+    "kevin": "entrada"
+   },
+   "beats": [
+    {
+     "voz": "narrador",
+     "texto": "Kevin quería ser el ladrón más famoso de la ciudad.",
+     "foco": "kevin",
+     "mover": {
+      "kevin": "camino"
+     },
+     "emocion": "feliz",
+     "plano": "seguimiento",
+     "sfx": "pasos"
+    },
+    {
+     "voz": "narrador",
+     "texto": "A las tres de la madrugada entró en una mansión llena de diamantes, dinero y coches de lujo.",
+     "foco": "kevin",
+     "mover": {
+      "kevin": "porche"
+     },
+     "emocion": "sorpresa",
+     "plano": "general"
+    }
+   ]
+  },
+  {
+   "escenario": "mansion",
+   "variante": "noche",
+   "posiciones": {
+    "kevin": "centro"
+   },
+   "beats": [
+    {
+     "voz": "kevin",
+     "texto": "Hoy me retiro, chavales.",
+     "emocion": "malvado",
+     "accion": {
+      "kevin": "frota"
+     },
+     "plano": "medio"
+    },
+    {
+     "voz": "narrador",
+     "texto": "Consiguió entrar en la caja fuerte…",
+     "foco": "kevin",
+     "mover": {
+      "kevin": "caja_fuerte"
+     },
+     "emocion": "feliz",
+     "sfx": "monedas",
+     "plano": "seguimiento"
+    },
+    {
+     "voz": "narrador",
+     "texto": "Pero había un pequeño problema: ¡no sabía cómo salir!",
+     "foco": "kevin",
+     "accion": {
+      "kevin": "asustado"
+     },
+     "emocion": "sorpresa",
+     "sfx": "boing",
+     "plano": "medio",
+     "orienta": {
+      "kevin": "ante_caja"
+     }
+    },
+    {
+     "voz": "narrador",
+     "texto": "Intentó saltar por la ventana…",
+     "foco": "kevin",
+     "mover": {
+      "kevin": "ventana"
+     },
+     "accion": {
+      "kevin": "corre"
+     },
+     "emocion": "miedo",
+     "sfx": "whoosh",
+     "plano": "seguimiento"
+    }
+   ]
+  },
+  {
+   "escenario": "jardin",
+   "variante": "noche",
+   "posiciones": {
+    "kevin": "piscina"
+   },
+   "beats": [
+    {
+     "voz": "narrador",
+     "texto": "…y se cayó a la piscina.",
+     "foco": "kevin",
+     "accion": {
+      "kevin": "cae"
+     },
+     "emocion": "sorpresa",
+     "sfx": "chapuzon",
+     "sfx_t": 0.25,
+     "plano": "picado"
+    },
+    {
+     "voz": "narrador",
+     "texto": "Intentó abrir la puerta…",
+     "foco": "kevin",
+     "mover": {
+      "kevin": "puerta"
+     },
+     "emocion": "triste",
+     "plano": "seguimiento"
+    },
+    {
+     "voz": "narrador",
+     "texto": "…pero estaba cerrada.",
+     "foco": "kevin",
+     "accion": {
+      "kevin": "tiembla"
+     },
+     "emocion": "triste",
+     "sfx": "golpe",
+     "plano": "medio",
+     "orienta": {
+      "kevin": "porche"
+     }
+    },
+    {
+     "voz": "narrador",
+     "texto": "Y entonces apareció el dueño de la casa.",
+     "aparece": [
+      "dueno@junto_puerta"
+     ],
+     "foco": "dueno",
+     "emocion": "enfado",
+     "accion": {
+      "dueno": "brazos_cruzados"
+     },
+     "reaccion": {
+      "kevin": "miedo"
+     },
+     "sfx": "puerta",
+     "plano": "contrapicado"
+    },
+    {
+     "voz": "dueno",
+     "texto": "¿¡Quién eres tú!?",
+     "emocion": "enfado",
+     "accion": {
+      "dueno": "senala"
+     },
+     "reaccion": {
+      "kevin": "miedo"
+     },
+     "sfx": "golpe",
+     "plano": "dos"
+    },
+    {
+     "voz": "kevin",
+     "texto": "Soy… el técnico del wifi.",
+     "emocion": "feliz",
+     "accion": {
+      "kevin": "rie"
+     },
+     "reaccion": {
+      "dueno": "sospecha"
+     },
+     "plano": "medio"
+    },
+    {
+     "voz": "dueno",
+     "texto": "Perfecto. Lleva tres días sin funcionar.",
+     "emocion": "neutral",
+     "accion": {
+      "dueno": "brazos_cruzados"
+     },
+     "reaccion": {
+      "kevin": "sorpresa"
+     },
+     "plano": "hombro"
+    },
+    {
+     "voz": "kevin",
+     "texto": "Pues ahora entiendo por qué me pagan tan poco.",
+     "emocion": "triste",
+     "accion": {
+      "kevin": "mira_suelo"
+     },
+     "plano": "primer_plano"
+    },
+    {
+     "voz": "narrador",
+     "texto": "Al final, el dueño le dio quinientas monedas por arreglar el wifi.",
+     "giro": true,
+     "foco": "kevin",
+     "emocion": "feliz",
+     "accion": {
+      "kevin": "salta"
+     },
+     "reaccion": {
+      "dueno": "feliz"
+     },
+     "sfx": "monedas",
+     "plano": "dos"
+    },
+    {
+     "voz": "narrador",
+     "texto": "Y Kevin se fue más rico que cuando había entrado.",
+     "foco": "kevin",
+     "mover": {
+      "kevin": "entrada"
+     },
+     "emocion": "feliz",
+     "plano": "general"
+    },
+    {
+     "voz": "narrador",
+     "texto": "Moraleja: ¡nunca robes donde necesitan más un técnico que un policía!",
+     "foco": "kevin",
+     "emocion": "feliz",
+     "accion": {
+      "kevin": "saluda"
+     },
+     "sfx": "boing",
+     "plano": "medio"
+    }
+   ]
+  }
+ ],
+ "seo": {
+  "descripcion": "Kevin entra a robar en una mansión… y acaba cobrando por arreglar el wifi. ¿Quién es el más tonto aquí?",
+  "hashtags": [
+   "#humor",
+   "#comedia",
+   "#historias",
+   "#animacion",
+   "#shorts"
+  ]
+ },
+ "editorial": {
+  "gancho": 8,
+  "originalidad": 8,
+  "narrativa": 8,
+  "final": 9
+ }
+}

@@ -59,5 +59,17 @@
     "piel": [232, 186, 140], "camiseta": [236, 124, 40], "pantalon": [52, 56, 66], "zapatos": [40, 40, 44],
     "pelo": {"estilo": "pinchos", "color": [28, 24, 22]}, "accesorios": ["auriculares"], "color_accesorio": [30, 30, 34],
     "cara": "redondos", "voz": {"mezcla": {"em_alex": 0.6, "em_santa": 0.4}, "velocidad": 1.1, "tono": 1.0}, "color_texto": "#FF9A3D"
+  },
+  "kevin": {
+    "nombre": "Kevin", "rol": "ladrón con más morro que talento", "escala": 1.0,
+    "piel": [236, 192, 150], "camiseta": [244, 244, 240], "estampado": "rayas", "pantalon": [34, 34, 40], "zapatos": [24, 24, 26],
+    "pelo": {"estilo": "corto", "color": [92, 60, 36]}, "accesorios": ["gorro", "saco"], "color_accesorio": [28, 28, 32],
+    "cara": "antifaz", "voz": {"mezcla": {"em_alex": 1.0}, "velocidad": 1.13, "tono": 2.5}, "color_texto": "#7FD8FF"
+  },
+  "dueno": {
+    "nombre": "El dueño", "rol": "millonario en bata, dueño de la mansión", "escala": 1.08,
+    "piel": [240, 200, 168], "camiseta": [140, 28, 44], "pantalon": [120, 24, 38], "zapatos": [200, 170, 120],
+    "pelo": {"estilo": "calvo", "color": [200, 200, 205]}, "accesorios": ["bigote"], "color_accesorio": [96, 84, 76],
+    "cara": "serios", "voz": {"mezcla": {"em_santa": 1.0}, "velocidad": 0.98, "tono": -2.5}, "color_texto": "#FFD27F"
   }
 }

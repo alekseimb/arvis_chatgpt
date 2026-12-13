@@ -1,6 +1,6 @@
 """VIDEO EDITOR · música, ambientes y efectos compuestos por código (sin bibliotecas de audio de terceros) y mezcla.
 
-- Música por género (terror, misterio, traición, secreto, inesperado) con tonalidad y tempo según la semilla.
+- Música por género (terror, misterio, traición, secreto, inesperado, humor) con tonalidad y tempo según la semilla.
 - Subida de tensión antes del giro y golpe en el giro, con un silencio corto después.
 - Ambiente por escenario (viento, zumbido de fluorescentes, grillos, pájaros, ciudad, sala).
 - Efectos: puerta, pasos, golpe, trueno, latido, cristal, teléfono, notificación, susurro, campana, clic…
@@ -127,6 +127,33 @@ def sfx(nombre, rng):
         t = _t(0.8)
         f = 900 + 700 * t
         return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 3) * 0.2
+    if nombre == "chapuzon":       # caída al agua: golpe grave + espuma + burbujas
+        n = int(1.1 * SR)
+        golpe = _lp(rng.standard_normal(n), 900) * np.exp(-_t(1.1) * 9) * 1.4
+        espuma = _bp(rng.standard_normal(n), 1500, 7000) * np.exp(-_t(1.1) * 4) * 0.5
+        burb = np.zeros(n)
+        for _ in range(14):
+            i0 = int(rng.uniform(0.15, 0.9) * SR)
+            tt = _t(0.06)
+            f = rng.uniform(500, 1300)
+            b = np.sin(2 * np.pi * f * tt * (1 + 2.5 * tt)) * np.exp(-tt * 50) * 0.25
+            burb[i0:i0 + len(b)] += b[: max(0, n - i0)]
+        return golpe + espuma + burb
+    if nombre == "monedas":        # tintineo de monedas
+        n = int(1.0 * SR)
+        x = np.zeros(n)
+        for k in range(9):
+            i0 = int((k * 0.07 + rng.uniform(0, 0.03)) * SR)
+            tt = _t(0.35)
+            f = rng.uniform(2600, 4200)
+            b = (np.sin(2 * np.pi * f * tt) + 0.5 * np.sin(2 * np.pi * f * 1.51 * tt)) * np.exp(-tt * 14) * 0.22
+            x[i0:i0 + len(b)] += b[: max(0, n - i0)]
+        return x
+    if nombre == "boing":          # muelle de dibujos animados
+        tt = _t(0.55)
+        f = 180 + 140 * np.exp(-tt * 3) * (1 + 0.5 * np.sin(2 * np.pi * 18 * tt))
+        fase = 2 * np.pi * np.cumsum(f) / SR
+        return np.sin(fase) * np.exp(-tt * 4.5) * 0.6
     if nombre == "whoosh":
         t = _t(0.6)
         return _bp(_ruido(len(t), rng), 400, 3000) * np.sin(np.pi * t / 0.6) ** 2 * 0.5
@@ -159,9 +186,9 @@ def ambiente(tipo, dur, rng):
 
 # ---------------------------------------------------------------- música
 ESCALAS = {"terror": [0, 1, 3, 6, 7, 8], "misterio": [0, 2, 3, 5, 7, 8, 10], "traicion": [0, 2, 3, 5, 7, 8, 11],
-           "secreto": [0, 2, 3, 5, 7, 9, 10], "inesperado": [0, 2, 4, 6, 7, 9, 11]}
+           "secreto": [0, 2, 3, 5, 7, 9, 10], "inesperado": [0, 2, 4, 6, 7, 9, 11], "humor": [0, 2, 4, 5, 7, 9, 11]}
 PROGRESIONES = {"terror": [0, 1, 0, 6], "misterio": [0, 5, 3, 6], "traicion": [0, 5, 4, 0], "secreto": [0, 3, 5, 4],
-                "inesperado": [0, 4, 5, 3]}
+                "inesperado": [0, 4, 5, 3], "humor": [0, 3, 4, 0]}
 
 
 def musica(genero, dur, semilla, giro):
@@ -171,7 +198,7 @@ def musica(genero, dur, semilla, giro):
     raiz = rng.choice([45, 47, 48, 50, 52, 53])          # La2…Fa3
     escala = ESCALAS.get(genero, ESCALAS["misterio"])
     prog = PROGRESIONES.get(genero, PROGRESIONES["misterio"])
-    bpm = {"terror": 70, "misterio": 92, "traicion": 98, "secreto": 84, "inesperado": 104}.get(genero, 90) + rng.randint(-6, 6)
+    bpm = {"terror": 70, "misterio": 92, "traicion": 98, "secreto": 84, "inesperado": 104, "humor": 124}.get(genero, 90) + rng.randint(-6, 6)
     compas = 4 * 60.0 / bpm
     x = np.zeros(n)
     nr = np.random.default_rng(semilla % (2 ** 32))
@@ -213,6 +240,8 @@ def musica(genero, dur, semilla, giro):
             tt = _t(2.5)
             cl = sum(np.sin(2 * np.pi * _nota(raiz + 12 + d) * tt) for d in (0, 1, 6)) * _env(len(tt), 1.2, 1.0) * 0.05
             x[i0:i0 + len(cl)] += cl[: max(0, n - i0)]
+    if genero == "humor":
+        return _humor(x * 0.0, dur, semilla, giro, raiz, escala, prog, bpm, rng, nr)
     # tensión antes del giro, golpe en el giro y silencio breve
     i_g = int(giro * SR)
     sube = int(1.6 * SR)
@@ -226,6 +255,52 @@ def musica(genero, dur, semilla, giro):
     x *= hueco
     boom = sfx("golpe", nr) * 1.2
     x[i_g:i_g + len(boom)] += boom[: max(0, n - i_g)]
+    return x
+
+
+def _pluck(f, d, caida=9.0):
+    tt = _t(d)
+    return (np.sin(2 * np.pi * f * tt) + 0.35 * np.sin(4 * np.pi * f * tt) + 0.12 * np.sin(6 * np.pi * f * tt)) * np.exp(-tt * caida)
+
+
+def _humor(x, dur, semilla, giro, raiz, escala, prog, bpm, rng, nr):
+    """Música de comedia: bajo saltarín (oom-pah), acordes cortos a contratiempo, melodía de pizzicato con silencios y
+    un «ta-chán» en el remate (sin subida de tensión ni golpe de miedo)."""
+    n = len(x)
+    pulso = 60.0 / bpm
+    compas = 4 * pulso
+    raiz = raiz + 5 if raiz < 50 else raiz
+    for k, c0 in enumerate(np.arange(0, dur, pulso)):
+        grado = prog[int(c0 / (compas * 2)) % len(prog)]
+        i0 = int(c0 * SR)
+        if k % 2 == 0:       # bajo: tónica y quinta alternas
+            m = raiz - 12 + escala[grado % 7] + (0 if (k // 2) % 2 == 0 else 7)
+            b = _pluck(_nota(m), pulso * 0.9, 7.0) * 0.30
+        else:                # acorde corto a contratiempo
+            notas = [raiz + escala[(grado + j) % 7] + 12 * ((grado + j) // 7) for j in (0, 2, 4)]
+            b = sum(_pluck(_nota(m + 12), pulso * 0.5, 16.0) for m in notas) * 0.07
+        x[i0:i0 + len(b)] += b[: max(0, n - i0)]
+    paso = pulso / 2
+    m_prev = raiz + 12
+    for k, c0 in enumerate(np.arange(compas, dur, paso)):
+        if rng.random() < 0.42:
+            continue
+        grado = prog[int(c0 / (compas * 2)) % len(prog)]
+        cand = [raiz + 12 + escala[(grado + j) % 7] + 12 * ((grado + j) // 7) for j in (0, 2, 4, 1, 5)]
+        m = min(cand, key=lambda v: abs(v - m_prev) + rng.random() * 4)
+        m_prev = m
+        i0 = int(c0 * SR)
+        b = _pluck(_nota(m + 12), paso * 1.6, 11.0) * 0.11
+        x[i0:i0 + len(b)] += b[: max(0, n - i0)]
+    # remate: pequeña pausa y «ta-chán»
+    i_g = int(giro * SR)
+    a, b2 = max(0, i_g - int(0.35 * SR)), min(n, i_g + int(0.15 * SR))
+    if b2 > a:
+        x[a:b2] *= np.linspace(1.0, 0.0, b2 - a)
+    for j, (dt, m) in enumerate(((0.15, raiz + 19), (0.32, raiz + 24))):
+        i0 = int((giro + dt) * SR)
+        tad = sum(_pluck(_nota(m + d), 0.9, 4.0 if j else 9.0) for d in (0, 4, 7)) * 0.09
+        x[i0:i0 + len(tad)] += tad[: max(0, n - i0)]
     return x
 
 

@@ -56,7 +56,7 @@ def _encuadre(plan, pl, t, cam, estados):
 
 
 def comando_ffmpeg(ass, wav, mp4, refs_dir, refs, fuentes):
-    """H.264 para YouTube: 1080×1920 nativo, 60 fps, CRF 14 «slow», GOP de 2 s, 2 B-frames, BT.709 etiquetado,
+    """H.264 para YouTube: 1080×1920 nativo, 60 fps, CRF 12 «slow», GOP de 2 s, 2 B-frames, BT.709 etiquetado,
     4:2:0 con conversión de color precisa. Una rama del mismo filtro guarda en PNG (sin pérdida) los fotogramas de
     referencia ya con subtítulos, para que el QUALITY AUDITOR mida exactamente lo que pierde la compresión."""
     sel = "+".join("eq(n\\,%d)" % k for k in refs)
