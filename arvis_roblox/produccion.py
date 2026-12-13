@@ -5,6 +5,7 @@
   python -m arvis_roblox.produccion historia RB-0001        produce un vídeo suelto (--previa: solo hoja de planos)
   python -m arvis_roblox.produccion dia [--fecha AAAA-MM-DD] [--n 3] [--salida entregas/AAAA-MM-DD]
   python -m arvis_roblox.produccion fecha-objetivo          fecha que toca preparar (hoy o mañana, hora de Madrid)
+  python -m arvis_roblox.produccion rehacer --fecha AAAA-MM-DD   vuelve a montar las historias de esa entrega con el motor actual
 
 El día: STORY DIRECTOR elige → director/editor montan → QUALITY AUDITOR decide → YOUTUBE MANAGER empaqueta.
 Una historia que no pasa la calidad no se entrega: se apunta en el estado y entra la siguiente (máx. n + 3 intentos).
@@ -137,6 +138,37 @@ def cmd_dia(a):
     return 0 if len(resultados) >= a.n else (2 if resultados else 1)
 
 
+def cmd_rehacer(a):
+    """Vuelve a montar las mismas historias de una entrega (p. ej. tras mejorar el motor) y rehace el paquete."""
+    est = cargar_estado()
+    ids = est["entregas"].get(a.fecha)
+    if not ids:
+        print("No hay entrega registrada para %s" % a.fecha)
+        return 1
+    salida = a.salida or os.path.join(RAIZ, "entregas", a.fecha)
+    trabajo = os.path.join(RAIZ, "out", a.fecha + "-rehecha")
+    rep = personajes.reparto()
+    todas = historias.todas()
+    previos = [u.get("sha256") for k, u in est["usadas"].items() if k not in ids]
+    resultados = []
+    for hid in ids:
+        h = next(x for x in todas if x["id"] == hid)
+        carpeta = os.path.join(trabajo, hid)
+        inf = editor.producir(h, carpeta)
+        dic = calidad.evaluar(h, inf, carpeta, todas, previos, rep)
+        print("%s · %.1f · %s" % (hid, dic["nota"], dic["decision"]), flush=True)
+        if not dic["aprobado"]:
+            print("No se rehace la entrega: %s no pasa la calidad con el motor actual" % hid)
+            return 2
+        resultados.append((h, inf, dic, carpeta))
+    entrega.paquete(a.fecha, resultados, salida)
+    for h, inf, dic, _ in resultados:
+        est["usadas"][h["id"]] = {"fecha": a.fecha, "nota": dic["nota"], "sha256": dic["sha256"], "rehecha": True}
+    guardar_estado(est)
+    print(json.dumps({"fecha": a.fecha, "rehechos": len(resultados), "salida": salida}, ensure_ascii=False))
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="arvis_roblox.produccion")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -151,12 +183,16 @@ def main(argv=None):
     p.add_argument("--fecha")
     p.add_argument("--n", type=int, default=POR_DIA)
     p.add_argument("--salida")
+    p = sub.add_parser("rehacer")
+    p.add_argument("--fecha", required=True)
+    p.add_argument("--salida")
     a = ap.parse_args(argv)
     os.makedirs(os.path.join(RAIZ, "out"), exist_ok=True)
     if a.cmd == "fecha-objetivo":
         print(fecha_objetivo())
         return 0
-    return {"validar": cmd_validar, "estado": cmd_estado, "historia": cmd_historia, "dia": cmd_dia}[a.cmd](a)
+    return {"validar": cmd_validar, "estado": cmd_estado, "historia": cmd_historia, "dia": cmd_dia,
+            "rehacer": cmd_rehacer}[a.cmd](a)
 
 
 if __name__ == "__main__":

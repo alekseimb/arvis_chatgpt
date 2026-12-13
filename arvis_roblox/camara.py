@@ -60,17 +60,15 @@ def plano(tipo, u, dur, foco, otros, lim, semilla=0, temblor=0.0, punto=None, pl
         target = H + np.array([0, -0.04, 0])
         fov = 46
     elif tipo == "dos" and otros:
+        # en 9:16 los dos personajes se escalonan en profundidad: uno cerca (de tres cuartos) y el otro al fondo
         B = otros[0]
-        M = (H + B) / 2
-        ab = B - H
-        sep = max(0.8, np.linalg.norm(ab))
-        n = np.cross(ab / sep, np.array([0, 1.0, 0]))
-        if np.dot(n, F) < 0:
-            n = -n
-        dist = sep * 1.2 + 2.7
-        eye = M + n * dist + np.array([0, 0.15, 0]) + ab / sep * 0.4 * lado * (u - 0.5)
-        target = M + abajo * 0.45
-        fov = 54
+        d = H - B
+        sep = max(0.8, np.linalg.norm(d))
+        d = d / sep
+        perp = np.cross(d, np.array([0, 1.0, 0]))
+        eye = B - d * (1.5 + 0.12 * sep) + perp * 1.15 * lado + np.array([0, 0.25, 0]) + d * 0.2 * _suave(u)
+        target = H * 0.62 + B * 0.38 + abajo * 0.35
+        fov = 56
     elif tipo == "hombro" and otros:
         B = otros[0]
         d = H - B
@@ -173,28 +171,37 @@ def _dentro(eye, lim, margen=0.15):
     return x0 + margen <= eye[0] <= x1 - margen and z0 + margen <= eye[2] <= z1 - margen and 0.3 <= eye[1] <= techo
 
 
+CARA = {"medio", "primer_plano", "contrapicado", "picado", "revelacion", "orbita"}
+FRENTE = [0.0, 0.35, -0.35, 0.7, -0.7, 1.05, -1.05]
+ESPALDA = [1.45, -1.45, 1.9, -1.9, math.pi]
+
+
 def ajustar(tipo, foco, otros, lim, obst, otros_cuerpos, semilla, punto=None, planos_set=None):
     """Una vez por plano: giro alrededor del sujeto y factor de distancia que dejan la cámara dentro del escenario
-    y con la vista libre (sin muebles ni otros personajes delante)."""
+    y con la vista libre (sin muebles ni otros personajes delante). Primero se acerca la cámara sin perder el frente;
+    si en un plano de cara solo queda sitio por detrás, devuelve None y el director cambia de plano."""
     if tipo == "general":
         return (0.0, 1.0)
     c, e = obst
     if otros_cuerpos:
         c = np.vstack([c, np.array([[x, 1.0, z] for x, z in otros_cuerpos])])
         e = np.vstack([e, np.tile([0.42, 1.0, 0.42], (len(otros_cuerpos), 1))])
-    mejor = None
-    for k in (1.0, 0.85, 0.7, 0.55):
-        for ang in CANDIDATOS:
-            ok = True
-            for u in (0.0, 1.0):
-                cam = plano(tipo, u, 1.0, foco, otros, lim, semilla, 0.0, punto, planos_set, (ang, k), vivo=False)
-                if not _dentro(cam["eye"], lim) or _corta(cam["eye"], cam["target"], c, e):
-                    ok = False
-                    break
-            if ok:
+
+    def libre(ang, k):
+        for u in (0.0, 1.0):
+            cam = plano(tipo, u, 1.0, foco, otros, lim, semilla, 0.0, punto, planos_set, (ang, k), vivo=False)
+            if not _dentro(cam["eye"], lim) or _corta(cam["eye"], cam["target"], c, e):
+                return False
+        return True
+
+    for ang in FRENTE:
+        for k in (1.0, 0.85, 0.7, 0.55):
+            if libre(ang, k):
                 return (ang, k)
-            if mejor is None:
-                cam = plano(tipo, 0.0, 1.0, foco, otros, lim, semilla, 0.0, punto, planos_set, (ang, k), vivo=False)
-                if _dentro(cam["eye"], lim):
-                    mejor = (ang, k)
-    return mejor or (0.0, 0.5)
+    if tipo in CARA:
+        return None
+    for ang in ESPALDA:
+        for k in (1.0, 0.85, 0.7, 0.55):
+            if libre(ang, k):
+                return (ang, k)
+    return (0.0, 0.5)

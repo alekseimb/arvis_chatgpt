@@ -309,8 +309,12 @@ def camara_en(p, t, estados):
     clave = id(pl)
     if clave not in p.ajustes:
         cuerpos = [est[o]["pos"] for o in est if o != foco]
-        p.ajustes[clave] = camara.ajustar(pl["tipo"], fo, otros, s.lim, p.obst[p.beats[pl["beat"]]["escena"]], cuerpos,
-                                          pl["semilla"], punto, s.planos)
+        obst = p.obst[p.beats[pl["beat"]]["escena"]]
+        aj = camara.ajustar(pl["tipo"], fo, otros, s.lim, obst, cuerpos, pl["semilla"], punto, s.planos)
+        if aj is None:   # de frente no cabe: por encima del hombro del otro (le ve la cara) o plano general
+            pl["tipo"] = "hombro" if otros else "general"
+            aj = camara.ajustar(pl["tipo"], fo, otros, s.lim, obst, cuerpos, pl["semilla"], punto, s.planos) or (0.0, 0.6)
+        p.ajustes[clave] = aj
     return camara.plano(pl["tipo"], u, pl["t1"] - pl["t0"], fo, otros, s.lim, pl["semilla"], pl["temblor"], punto, s.planos,
                         p.ajustes[clave])
 
