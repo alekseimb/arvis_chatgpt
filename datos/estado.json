@@ -1,19 +1,48 @@
 {
- "descartadas": {},
+ "descartadas": {
+  "RB-0015": {
+   "avisos": [
+    "imagen: SSIM 0.9942 · PSNR 43.6 dB · nitidez 0.95 · bloques 1.23 · nitidez mediana 241"
+   ],
+   "fecha": "2026-12-15",
+   "motivo": "Puerta fallida: calidad_imagen",
+   "nota": 92.3
+  }
+ },
  "entregas": {
   "2026-12-14": [
    "RB-0007",
    "RB-0021",
    "RB-0010"
+  ],
+  "2026-12-15": [
+   "RB-0003",
+   "RB-0008",
+   "RB-0002"
   ]
  },
  "errores": [],
  "usadas": {
+  "RB-0002": {
+   "fecha": "2026-12-15",
+   "nota": 92.8,
+   "sha256": "110a34e89bcead42c580a205ed058598e264f23bbd0e23e5b960c9c5455ad372"
+  },
+  "RB-0003": {
+   "fecha": "2026-12-15",
+   "nota": 92.9,
+   "sha256": "0ea166a18a486ca09763b99dc96383cc71616bec4ffb314badb5847e34457252"
+  },
   "RB-0007": {
    "fecha": "2026-12-14",
    "nota": 91.4,
    "rehecha": true,
    "sha256": "ac7ea1c6137d9a6d124d02b1e9e1eac309acc6932a68bb6dd3ae83b044c57f3c"
+  },
+  "RB-0008": {
+   "fecha": "2026-12-15",
+   "nota": 92.0,
+   "sha256": "fce605c34efb498c79b40c6d234120e4937bfcb2eb213e1bee1b8d7ec67abf4c"
   },
   "RB-0010": {
    "fecha": "2026-12-14",
@@ -28,24 +57,24 @@
    "sha256": "1cf1ed408951b127e0114dd52bd01a8fdc4f1a624a72e69f74920971cfe50668"
   },
   "RB-0022": {
-   "fecha": "2026-12-13",
-   "nota": 91.8,
    "a_demanda": true,
    "estilo": "v1.3",
+   "fecha": "2026-12-13",
+   "nota": 91.8,
    "sha256": "9fd5d6ff058e36cf3a446d90d2e630f79ef821d2139dba2a9defc56124bbc073"
   },
   "RB-0023": {
-   "fecha": "2026-12-13",
-   "nota": 94.4,
    "a_demanda": true,
    "estilo": "v1.3",
+   "fecha": "2026-12-13",
+   "nota": 94.4,
    "sha256": "651d030d51f492b2ff4f4a0531242d5925ffddeb80bd1bd448a9d6585e91e4b8"
   },
   "RB-0024": {
-   "fecha": "2026-12-13",
-   "nota": 93.5,
    "a_demanda": true,
    "estilo": "v1.3",
+   "fecha": "2026-12-13",
+   "nota": 93.5,
    "sha256": "e233c4583c92fc90a3ea98d6eb90770e79b33649586f5c494615662d01fe28b9"
   }
  },
