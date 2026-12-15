@@ -1,5 +1,13 @@
 {
  "descartadas": {
+  "RB-0012": {
+   "avisos": [
+    "imagen: SSIM 0.9937 · PSNR 43.1 dB · nitidez 0.85 · bloques 1.20 · nitidez mediana 146"
+   ],
+   "fecha": "2026-12-16",
+   "motivo": "Puerta fallida: calidad_imagen",
+   "nota": 90.7
+  },
   "RB-0015": {
    "avisos": [
     "imagen: SSIM 0.9942 · PSNR 43.6 dB · nitidez 0.95 · bloques 1.23 · nitidez mediana 241"
@@ -19,6 +27,11 @@
    "RB-0003",
    "RB-0008",
    "RB-0002"
+  ],
+  "2026-12-16": [
+   "RB-0019",
+   "RB-0009",
+   "RB-0011"
   ]
  },
  "errores": [],
@@ -44,11 +57,26 @@
    "nota": 92.0,
    "sha256": "fce605c34efb498c79b40c6d234120e4937bfcb2eb213e1bee1b8d7ec67abf4c"
   },
+  "RB-0009": {
+   "fecha": "2026-12-16",
+   "nota": 90.5,
+   "sha256": "ecb02c093ada63abe4f3a15ae86d35f2b2d6dcd82454bcb01e968a434cc56b58"
+  },
   "RB-0010": {
    "fecha": "2026-12-14",
    "nota": 90.8,
    "rehecha": true,
    "sha256": "f048d2eaf84d2c63e47bd4f38f68b36a3ff98548233b2ab0de570c7bdd40b38b"
+  },
+  "RB-0011": {
+   "fecha": "2026-12-16",
+   "nota": 91.3,
+   "sha256": "165a59c5a0b94510abbd8704ec09752b81aa20fc712731fcb96e2e9f8b227449"
+  },
+  "RB-0019": {
+   "fecha": "2026-12-16",
+   "nota": 93.7,
+   "sha256": "3f62418602debe069d8787f4675ec116584232493f5a25ca07c026813b219e8c"
   },
   "RB-0021": {
    "fecha": "2026-12-14",
